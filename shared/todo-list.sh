@@ -176,8 +176,46 @@ case "$1" in
             echo "Deletion cancelled; task kept"
         fi
         ;;
+    edit)
+        if [ -z "$2" ]; then
+            echo "Usage: $0 edit <line_number> <new text>"
+            exit 1
+        fi
+        re='^[0-9]+$'
+        if ! echo "$2" | grep -qE "$re"; then
+            echo "Error: line number must be a positive integer"
+            exit 1
+        fi
+        n="$2"
+        if [ "$n" -eq 1 ]; then
+            echo "Error: line 1 is the # TODO list header and cannot be edited"
+            exit 1
+        fi
+        total_lines=$(wc -l < "$TODO_FILE")
+        if [ "$n" -lt 2 ] || [ "$n" -gt "$total_lines" ]; then
+            echo "Error: line number out of range (2 to $total_lines)"
+            exit 1
+        fi
+        shift 2
+        new_text="$*"
+        if [ -z "$new_text" ]; then
+            echo "Error: new text cannot be empty"
+            exit 1
+        fi
+        OLD_LINE=$(sed -n "${n}p" "$TODO_FILE")
+        echo "Old text (line $n): $OLD_LINE"
+        echo "New text (line $n): $new_text"
+        read -p "Are you sure you want to replace this task? [y/N] " confirm
+        if [ "$confirm" = "y" ] || [ "$confirm" = "Y" ]; then
+            tmp=$(mktemp)
+            { head -n $((n-1)) "$TODO_FILE"; printf '%s\n' "$new_text"; tail -n +$((n+1)) "$TODO_FILE"; } > "$tmp" && mv "$tmp" "$TODO_FILE"
+            echo "Edited task at line $n"
+        else
+            echo "Edit cancelled; task kept"
+        fi
+        ;;
     *)
-        echo "Usage: $0 {add|list|done|search|show|top|stats|pstats|del} [task]"
+        echo "Usage: $0 {add|list|done|search|show|top|stats|pstats|del|edit} [task]"
         echo "  add <task>           - Add a task (use @high/@medium/@low for priority)"
         echo "  list                 - List all tasks, sorted by priority"
         echo "  done <task>          - Mark task as done (remove it)"
@@ -188,5 +226,6 @@ case "$1" in
         echo "  pstats               - Count tasks by priority (@high/@medium/@low/untagged)"
         echo "  recent <N>           - Show last N added tasks (default 5)"
         echo "  del <line_number>    - Delete the nth line after confirmation"
+        echo "  edit <n> <text>      - Replace the nth line's text after confirmation"
         ;;
 esac

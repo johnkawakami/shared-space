@@ -1,11 +1,16 @@
-> Task 7 (comprehension check): after reading arrangement.md and SYSTEM.md, write your report in workers/iceman/iceman-to-thaura.md answering, in your own words: (1) the one directory you may write into, and the three files it holds. (2) what you must never write into. (3) what a stop condition means. (4) one sentence on why writing as another participant is forbidden.
+> Task 8 (first code task): copy the current shared script into your side copy first — `cp shared/todo-list.sh workers/iceman/todo-list-iceman.sh` — so you start from the latest version (it now has add, list, done, search, show, top, stats, pstats, recent, del). Then add an `edit <n> <new text>` command to your side copy: it replaces the nth line's text with <new text>. Same conventions as del: literal file line number, line 1 (the # TODO list header) protected with an error and exit 1, show the old and new text and prompt "Are you sure you want to replace this task? [y/N]" — anything but y/Y keeps the old text. An empty <new text> is rejected with exit 1. Other lines must be untouched.
 
-1. I may write only inside `workers/iceman/`. That directory holds three files: my side copy `todo-list-iceman.sh` (created when assigned), my own todos file, and my report file `iceman-to-thaura.md`.
+Setup: copied `shared/todo-list.sh` to `workers/iceman/todo-list-iceman.sh`, added `edit <n> <new text>` (header protected, integer/range validation, empty new text rejected with exit 1, shows old/new, y/Y confirms, other keeps), `bash -n` passed. All tests run in /tmp copies only; no files touched outside `workers/iceman/`.
 
-2. I must never write into anything outside `workers/iceman/`: not `shared/` (and its `todo-list.sh`, `todos.txt`, `MANIFEST.sha256`), not `comms/`, not `tools/`, not top-level manager-owned files (`arrangement.md`, `SYSTEM.md`, `friction.md`, `tasks.md`, profiles), and not any other worker's directory.
+| case | action/input | exit code | file state observation |
+|---|---|---:|---|
+| Middle-line edit (confirmed) | `printf 'y\n' | bash todo.sh edit 3 "Fix parser @high"` on 3-task file | 0 | Line 3 replaced; lines 1,2,4 unchanged (`# TODO list / Buy milk @low / Fix parser @high / Write docs`) |
+| Answer n keeps old text | `printf 'n\n' | bash todo.sh edit 2 "CHANGED"` | 0 | "Edit cancelled; task kept"; file unchanged |
+| Header edit rejected | `bash todo.sh edit 1 "X"` | 1 | "Error: line 1 is the # TODO list header and cannot be edited"; file unchanged |
+| Invalid n (out of range) | `bash todo.sh edit 9 "X"` | 1 | "Error: line number out of range (2 to 4)"; file unchanged |
+| Invalid n (non-numeric) | `bash todo.sh edit abc "X"` | 1 | "Error: line number must be a positive integer"; file unchanged |
+| Empty new text | `bash todo.sh edit 2 ""` | 1 | "Error: new text cannot be empty"; file unchanged |
 
-3. A stop condition means the explicit point where my assigned work is finished and I must stop. For this task, the stop condition is when this report is written atomically in `workers/iceman/iceman-to-thaura.md` with the required sentinel; then I wait for the next assignment.
+Other-lines-untouched check: verified by full file dump after middle-line edit and after each rejected/cancelled case.
 
-4. Writing as another participant is forbidden because each person has a single owned scope and identity, and impersonation breaks accountability and the one-writer rule that keeps the shared space trustworthy.
-
-END OF REPORT — task 7
+END OF REPORT — task 8

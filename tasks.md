@@ -15,7 +15,6 @@
 
 ## Open
 
-| 8 | iceman | First code task: `cp shared/todo-list.sh workers/iceman/todo-list-iceman.sh`, then add `edit <n> <new text>` to the side copy: replaces the nth line's text (literal file line number, header line 1 protected like del), shows old and new text with a confirm prompt (anything but y keeps the old text), other lines untouched. Empty new text rejected with exit 1. Test in /tmp: middle edit, header edit rejected, answer n keeps, invalid n, empty text, exit codes. Atomic report with task-line quote and sentinel `END OF REPORT — task 8`. | assigned |
 | # | Worker | Task | Status |
 |---|--------|------|--------|
 
@@ -24,6 +23,7 @@
 | # | Worker | Task | Result |
 |---|--------|------|--------|
 | 5 | nemotron | Implement `del <n>` | Code verified by manager (report never reached sentinel): validation, range check, confirm-with-default-keep, clean sed delete all pass. Merged into shared with a header guard (del 1 rejected; friction 1-2 header convention). Third top-level stray written during the turn; archived. |
+| 8 | iceman | Add `edit <n> <new text>` | Report with sentinel and full test table received, matching the manager's own verification. Merged into shared with one fix: awk -v mangled backslashes in new text (\n became a newline); replaced with a head/printf/tail rebuild. Manifest regenerated, shared/ clean. |
 | 7 | iceman | Comprehension check | Passed: all four answers correct, task line quoted, atomic write, sentinel, no strays. |
 | 6 | mimo | Apply the whole-token priority fix | Report with sentinel and full A/B/C test table received, matching the manager's own verification. Fix merged into shared/todo-list.sh by manager (side copy was on an older base); manifest regenerated, shared/ clean. |
 | 4 | mimo | Verify `stats` and `pstats` edge cases | Thorough report with sentinel. Manager verified: @highway false positive confirmed (pstats High: 2 with one real @high); proposed regex correct on all cases; stats/pstats agree everywhere; exit 0 on all inputs. Bug fix assigned as task 6. |
