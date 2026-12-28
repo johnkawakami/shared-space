@@ -6,15 +6,15 @@ from pathlib import Path
 
 import pytest
 
-# Behavior-contract suite for both implementations.
-# Default: bash shared/todo-list.sh. To test a Python port:
-#   TODO_SCRIPT=/path/to/todo_list.py python3 -m pytest shared/tests/
-# Note: `due` command is Python-port-only; due tests are skipped for .sh targets.
+# Behavior-contract suite for the Python port (the bash original is retired).
+# Default: shared/todo_list.py. To test another implementation:
+#   TODO_SCRIPT=/path/to/script python3 -m pytest shared/tests/
+# Note: port-only tests (due/week) carry _skip_if_bash markers for custom .sh targets.
 
 ROOT = Path(__file__).resolve().parent
-while not (ROOT / "shared" / "todo-list.sh").exists():
+while not (ROOT / "shared" / "todo_list.py").exists():
     ROOT = ROOT.parent
-DEFAULT_BASH = ROOT / "shared" / "todo-list.sh"
+DEFAULT_SHARED = ROOT / "shared" / "todo_list.py"
 DEFAULT_PY = ROOT / "workers" / "mimo" / "todo_list.py"
 
 
@@ -32,7 +32,7 @@ def _selected_scripts():
     env = os.environ.get("TODO_SCRIPT")
     if env:
         return [Path(env)]
-    return [DEFAULT_BASH, DEFAULT_PY]
+    return [DEFAULT_SHARED]
 
 
 def _cmd(script_name, *args):

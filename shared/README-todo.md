@@ -1,9 +1,8 @@
 # todo — single-file todo list
 
-A minimal CLI todo list. The original is `todo-list.sh` (bash); the Python port is
+A minimal CLI todo list. The original was a bash script, retired once the Python port reached full parity; the port is
 `todo_list.py` (stdlib only). Both share one CLI, one file format, and the same
 prompts and exit codes. Examples below use `python3 todo_list.py`; substitute
-`bash todo-list.sh` for the bash version.
 
 ## File format
 
