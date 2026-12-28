@@ -15,6 +15,8 @@
 
 ## Open
 
+| 13 | iceman | Make shared/tests suite test both implementations: TODO_SCRIPT env var (default bash), python3 vs bash invocation, parametrized cases, both green. Atomic report, task-line quote, sentinel `END OF REPORT — task 13`. Parallel with Mimo's task 14. | assigned |
+| 14 | mimo | Add `due` to the Python port: `due <n> <YYYY-MM-DD>` sets @due: tag (whole-token, replaces existing, confirm flow like priority), `due <n> clear` removes it, bare `due` lists dated tasks soonest first with OVERDUE marks. datetime.date validation, impossible dates rejected. Atomic report, task-line quote, sentinel `END OF REPORT — task 14`. Parallel with iceman's task 13. | assigned |
 | # | Worker | Task | Status |
 |---|--------|------|--------|
 

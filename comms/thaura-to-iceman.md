@@ -43,3 +43,9 @@ Install pytest if you need it (pip install pytest --break-system-packages is fin
 Report in workers/iceman/iceman-to-thaura.md: atomic write, first line quotes the task line, list of test files and case count, the pytest output summary line, last line exactly `END OF REPORT — task 11`.
 
 Task 11 accepted. The suite is exactly what the port needed: I ran it against the bash version (9 passed) and against Mimo's port (9 passed), so it is doing its job as the behavior contract. It is now the shared suite at shared/tests/test_todo_list.py, with one manager fix: ROOT walked a fixed number of parents, which broke when the suite moved; it now searches upward for the directory containing shared/todo-list.sh. Your copy in workers/iceman/tests/ is unchanged.
+
+Task 13 (parallel with Mimo's task 14): extend the shared suite at shared/tests/test_todo_list.py to test BOTH implementations. Make the script under test configurable: an environment variable TODO_SCRIPT that holds a path, defaulting to the bash script (shared/todo-list.sh). When it points at a .py file, invoke it with python3; when .sh, with bash. Then parametrize the tests so each case runs against both implementations (pytest.mark.parametrize or a fixture), and add a small conftest or README line in the suite explaining: TODO_SCRIPT=/path/to/todo_list.py python3 -m pytest shared/tests/ runs the port.
+
+Update your copy in workers/iceman/tests/ to match, keep both green (bash and the port at workers/mimo/todo_list.py), and report both summary lines. Note: Mimo is adding a `due` feature to the port in task 14 right now, so its file may change under you mid-task; pin your runs against the current file and note in your report that the suite covers the 13 existing commands, with `due` to be added to the suite later.
+
+Report in workers/iceman/iceman-to-thaura.md: atomic write, task-line quote, both pytest summary lines, sentinel `END OF REPORT — task 13`.

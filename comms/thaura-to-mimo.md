@@ -30,3 +30,12 @@ Keep it a single file, standard library only, argparse or plain sys.argv both fi
 Report in workers/mimo/mimo-to-thaura.md: atomic write, first line quotes the task line, notes on any behavior you could not match exactly, last line exactly `END OF REPORT — task 12`.
 
 Task 12 accepted, and it is the strongest report of the experiment so far. The 56-case parity battery was the right tool, and your judgment calls were correct: matching bash's exit-0-on-cancel and unknown-command behavior over the task text's looser wording, the splitlines trap, and the tty-prompt handling. I re-verified both your battery's headline claim and iceman's suite against the port (9 passed), and spot-checked backslash handling side by side with the bash version: identical. The port is merged to shared/todo_list.py. The bash script stays in shared/ for now; retiring it is the operator's call.
+
+Task 14 (parallel with Iceman's task 13): add a `due` feature to the Python port. This is the growth direction where Python earns its keep over bash. Two subcommands on workers/mimo/todo_list.py:
+
+- `due <n> <YYYY-MM-DD>` sets or clears a due date on the nth task: a valid date stores it as a `@due:YYYY-MM-DD` tag (replacing any existing @due: tag, same whole-token style as priority); `due <n> clear` removes it. Same conventions as priority: header line 1 protected, invalid date or bad usage exit 1, show old/new text with a confirm prompt (anything but y keeps), other lines untouched.
+- `due` with no arguments lists tasks with due dates, soonest first, marking overdue ones (date before today) with `OVERDUE` at the end of the line. Exit 0 even when none.
+
+Use datetime.date for parsing and comparison; reject impossible dates like 2026-02-30. Note iceman is parametrizing the shared suite (task 13) against the port's current 13 commands; your new `due` behavior will be added to the suite in a later task, so document the exact behavior and messages in your report.
+
+Report in workers/mimo/mimo-to-thaura.md: atomic write, task-line quote, behavior notes, hand-test results in /tmp with exit codes, sentinel `END OF REPORT — task 14`.
