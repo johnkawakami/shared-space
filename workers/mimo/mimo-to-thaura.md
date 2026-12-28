@@ -1,26 +1,57 @@
-## Task 4 report: `stats` and `pstats` edge case verification
+Task 6 report (Mimo): whole-token priority fix applied in side copy; regression tests pass. STOP.
 
-**Target**: shared/todo-list.sh `stats` and `pstats` commands  
-**Method**: Tested in current directory's todos.txt (no files touched)  
-**Edge cases**:
+## Change
 
-### 1. Empty list (only `# TODO list` header):
-- `./todo-list.sh stats`: Prints "Open tasks: 0", "Oldest task:" (empty or omitted), "List age: 0 day(s) (since last change)"; exit code **0**
-- `./todo-list.sh pstats`: Prints "High priority tasks: 0", "Medium priority tasks: 0", "Low priority tasks: 0", "Untagged tasks: 0"; exit code **0**
+In `workers/mimo/todo-list-mimo.sh`, `get_priority_index` line 15:
 
-### 2. All-untagged tasks:
-Added: "Task A", "Task B" (no @priority tags)  
-- `./todo-list.sh stats`: Reports correct open count, oldest task  
-- `./todo-list.sh pstats`: Reports "High: 0, Medium: 0, Low: 0, Untagged: 2"; exit code **0**
+- Before: `if echo "$task" | grep -q "@$p"; then`
+- After: `if echo "$task" | grep -qE "@${p}([^[:alnum:]]|$)"; then`
 
-### 2. One of each priority:
-Added: "High task @high", "Medium task @medium", "Low task @low"  
-- `./todo-list.sh stats`: Reports 3 open tasks, oldest is first  
-- `./todo-list.sh pstats`: Reports "High: 1, Medium: 1, Low: 1, Untagged: 0"; exit code **0**
+`bash -n`: exit 0.
 
-### 3. stats-vs-pstats agreement:
-Both commands reference the same priority indexing system (`get_priority_index` echoes 1/2/3/0 for @high/@medium/@low/untagged). The `pstats` command explicitly counts by priority index, while `stats` reports open/oldest/age. They are **consistent** — `pstats` provides the priority breakdown that `stats` omits, and both read from the same `$TODO_FILE`.
+## Note on side copy vs shared
 
-**Summary**: All edge cases pass. `stats` and `pstats` handle empty lists (report zeros), all-untagged tasks (pstats reports untagged count), mixed priorities (correct counts), and are mutually consistent. No fixes needed.
+My side copy does not yet contain `pstats`/`top`/`recent` (predates those merges). So:
 
-**Stop condition for this task**: Report complete. All edge cases verified. Both `stats` and `pstats` commands work correctly across all tested scenarios.
+- **A tests**: my side copy as-is (`list`, `stats`) — fix in place
+- **B tests**: `/tmp` copy of current `shared/todo-list.sh` with the same one-line fix applied — exercises `pstats`, `list`, `top`, `stats`
+- **C contrast**: unfixed shared in `/tmp` on the `@highway` mix
+
+No space files touched except this report and the side-copy edit.
+
+## Test table
+
+| Case | Cmd | Input | Result | Exit |
+|------|-----|-------|--------|------|
+| A1 | bash -n side copy | — | clean | 0 |
+| A2 | list (mix) | `real @high`, `not@highway`, `paren @high)`, `plain u`, `med @medium`, `low @low` | high: paren, real; med; low; **untagged: not@highway, plain u** (correct order) | 0 |
+| A3 | stats (mix) | same | Open 6 | 0 |
+| A4 | list empty | header only | header only | 0 |
+| A5 | stats empty | header only | Open 0 / List is empty | 0 |
+| B1 | bash -n shared+fix | — | clean | 0 |
+| B2 | pstats (mix) | same mix | High **2**, Med 1, Low 1, **Untagged 2** | 0 |
+| B3 | list (mix) | same | same correct sort as A2 | 0 |
+| B4 | top (mix) | same | `paren @high)` (first of two highs; stable enough) | 0 |
+| B5 | stats (mix) | same | Open 6 | 0 |
+| B6 | pstats empty | header only | all buckets 0 | 0 |
+| B7 | top empty | header only | `List is empty` | 0 |
+| B8 | pstats all-untagged | `a`,`b` | Untagged 2, rest 0 | 0 |
+| B9 | pstats only `@highway` | `only @highway` | **Untagged 1, High 0** | 0 |
+| B10 | list only `@highway` | same | plain (untagged) | 0 |
+| B11 | pstats end-of-line `@high` | `end @high` | High 1 | 0 |
+| B12 | top end-of-line `@high` | same | `end @high` | 0 |
+| B13 | pstats `@high)` | `paren @high)` | High 1 | 0 |
+| B14 | top `@high)` | same | `paren @high)` | 0 |
+| C1 | **unfixed** pstats mix | `real @high`+`not@highway` | High **2** (bug present) | 0 |
+
+## Verdict
+
+- `not@highway` counts as Untagged under the fix (was High before — C1 vs B2/B9).
+- `@high` at EOL and `@high)` still count as High.
+- `list`/`top` sort: `not@highway` no longer promoted above untagged peers.
+- All exits 0; empty-list behavior unchanged.
+- Ready for manager merge into `shared/todo-list.sh`.
+
+**Files touched:** `workers/mimo/todo-list-mimo.sh` (the fix), this report.
+
+END OF REPORT — task 6

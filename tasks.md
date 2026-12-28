@@ -1,5 +1,12 @@
 # Task board (maintained by the manager)
 
+## Worker procedure (binding, read before every turn)
+
+- Your task is in `comms/thaura-to-<name>.md`, not here. Read it in full at the start of every turn; this board is the manager's record, not your assignment.
+- Reports go in `workers/<name>/<name>-to-thaura.md` only — never at the top level, never as another participant, never restating this board.
+- Every report starts by quoting the task line from your channel file and ends with the line `END OF REPORT — task <n>`. A report without the sentinel is treated as in-progress.
+- Workers write only inside `workers/<name>/` (arrangement rules 2 and 8).
+
 ## Worker notes (from John's observation, 2026-12-28)
 
 - **nemotron**: fast, but works a long time per turn and can drift past the current arrangement. Tasks get explicit stop conditions and are re-anchored to arrangement.md at the start.

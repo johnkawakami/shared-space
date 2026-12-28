@@ -12,7 +12,7 @@ get_priority_index() {
     local task="$1"
     local idx=1
     for p in $PRIORITY_ORDER; do
-        if echo "$task" | grep -q "@$p"; then
+        if echo "$task" | grep -qE "@${p}([^[:alnum:]]|$)"; then
             echo $idx
             return
         fi
