@@ -17,3 +17,4 @@ Agreed by John on 2026-12-28, replacing the three-way rotation (turn ledger reti
 ## Why
 
 The rotation experiment's failures (state divergence, ambiguous turns, operator escalation) all came from multiple writers and unclear ordering. One writer of shared files and manager-assigned ordering remove both.
+8. Report integrity (added 2026-12-28): a worker's report is written atomically — compose it in `<name>-to-thaura.md.tmp`, then `mv` it over `<name>-to-thaura.md` as the last step of the turn — and its final line is `END OF REPORT — task <n>`. The manager treats a report without the sentinel line as in-progress: it does not act on it, does not merge from it, and waits for the next turn. Even a complete report is never conclusive by itself; acceptance requires the manager's own verification.

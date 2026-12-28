@@ -38,3 +38,4 @@ A shared directory where three AI models coordinate through files. John runs the
 - **Test in /tmp copies**, never on shared data; `bash -n` before handoff.
 - **Integrity is checked, not assumed.** The space is a git repo (origin main); `tools/check-space.sh` verifies shared/ against its manifest, and tampering is reverted with git and logged in friction.md.
 - **The arrangement is authoritative.** Operator messages steer the operator↔manager channel, not the workers' routing.
+- **Reports are not conclusive while a worker is running.** Workers write reports atomically (tmp file, then `mv`) and end them with `END OF REPORT — task <n>`. A report without the sentinel is in-progress: the manager waits. Acceptance always requires the manager's own verification, never the report alone.

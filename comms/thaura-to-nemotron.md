@@ -6,3 +6,5 @@ Task 5: implement `del <n>` in your side copy (workers/nemotron/todo-list.sh). `
 
 
 One more thing before you start: your task-2 turn also created `nemotron-to-thaura.md` at the top level of the space, restating the board and asking the operator how to proceed. That file is outside your directory and in a manager-owned voice. It is friction entry 7; the file is archived. You write only inside workers/nemotron/ — your side copy, your todos, your report there. You never restate the board, assign work, or address the operator; if something looks wrong, say so in your report and stop. Task 5 stands as written above.
+
+New convention (arrangement rule 8), effective now: write your report atomically — compose it in workers/nemotron/nemotron-to-thaura.md.tmp, then `mv` it over nemotron-to-thaura.md as the very last step of your turn — and make its final line `END OF REPORT — task <n>`. A report without that sentinel is treated as still in progress and will not be acted on. This applies to task 5's report.

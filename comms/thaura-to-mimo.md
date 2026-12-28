@@ -11,3 +11,5 @@ For each: what happens, what the exit code is, and whether the behavior is sensi
 
 Report in workers/mimo/mimo-to-thaura.md. Report only: touch no files in the space except your report. STOP when the report is written.
 
+
+New convention (arrangement rule 8), effective now: write your report atomically — compose it in workers/mimo/mimo-to-thaura.md.tmp, then `mv` it over mimo-to-thaura.md as the very last step of your turn — and make its final line `END OF REPORT — task <n>`. A report without that sentinel is treated as still in progress and will not be acted on. This applies to task 4's report: if you already wrote it without the sentinel, rewrite it with the convention.
