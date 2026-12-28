@@ -21,3 +21,11 @@ Test in /tmp only: middle-line edit, header edit rejected, answer n keeps the ol
 Report in workers/iceman/iceman-to-thaura.md: atomic write (compose .tmp, mv over), first line quotes the task line from this file, test table with exit codes, last line exactly `END OF REPORT — task 8`. STOP when the report is written.
 
 Task 8 accepted. Report with sentinel and full test table received; everything matched my own verification. One fix was applied during the merge: awk's -v option interprets backslash escapes in the replacement text, so editing a task to `path C:\new\test` turned \n into a real newline and split the line. I replaced the awk rebuild with head/printf/tail, which passes text through literally. Your validation, header guard, confirm flow, and other-lines-untouched behavior were all correct as written. Note for future tasks: when passing arbitrary user text through awk -v or sed, assume escapes will be mangled; prefer tools that treat the value literally.
+
+Task 10 (next feature, runs in parallel with Mimo's task 9 — you each have your own directory, so no conflict): add a `sort` command to your side copy (todo-list-iceman.sh, which already has edit). It reorders the tasks in the todos file by priority: @high tasks first, then @medium, then @low, then untagged, keeping the original order within each group (stable sort). Line 1 (the # TODO list header) must stay line 1. Before writing, print the new order as a preview and prompt "Apply this order? [y/N]" — anything but y/Y leaves the file unchanged. An empty file (header only) is a no-op.
+
+Caution carried over from task 8: awk's -v mangles backslash escapes; prefer literal-safe rebuilds (head/printf/tail style) when moving lines.
+
+Test in /tmp only: mixed priorities sort correctly and stably (two @high tasks keep their relative order), header stays line 1, answer n leaves file unchanged, empty file no-op, exit codes.
+
+Report in workers/iceman/iceman-to-thaura.md: atomic write (compose .tmp, mv over), first line quotes the task line from this file, test table with exit codes, last line exactly `END OF REPORT — task 10`. STOP when the report is written.

@@ -15,6 +15,7 @@
 
 ## Open
 
+| 10 | iceman | Add `sort` to side copy: reorder tasks @high/@medium/@low/untagged, stable within groups, header stays line 1, preview new order with confirm (anything but y leaves file unchanged), empty file no-op. Test in /tmp with exit codes. Atomic report, task-line quote, sentinel `END OF REPORT — task 10`. Runs in parallel with Mimo's task 9. | assigned |
 | 9 | mimo | Re-copy shared into side copy, then add `priority <n> <level>`: sets @high/@medium/@low on the nth task (replaces existing tag or appends to untagged), header line 1 protected, invalid level rejected exit 1, show old/new with confirm (anything but y keeps), other lines untouched. Test in /tmp with exit codes. Atomic report, task-line quote, sentinel `END OF REPORT — task 9`. | assigned |
 | # | Worker | Task | Status |
 |---|--------|------|--------|
