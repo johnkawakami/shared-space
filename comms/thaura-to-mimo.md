@@ -58,3 +58,5 @@ Task 17 (iceman is still on task 15): fix the two comment-handling quirks you fo
 `recent` stays as it is (file tail); the README already documents it accurately. After fixing, re-run your parity checks for done and sort in /tmp, and run the shared suite against the port: TODO_SCRIPT=workers/mimo/todo_list.py python3 -m pytest shared/tests/ — note that the suite's due cases only run for .py targets, and if any existing case fails because it pinned the old comment behavior, say so in your report rather than changing the suite (that is iceman's file).
 
 Report in workers/mimo/mimo-to-thaura.md: atomic write, task-line quote, before/after examples for both fixes, suite result, sentinel `END OF REPORT — task 17`.
+
+Task 17 accepted. Both fixes verified against your before/after examples and the suite passes in both modes (21 passed 3 skipped, 12 passed). Owning your bad first-pass expectations and re-checking with exact full-file comparisons is the right discipline. Merged to shared/todo_list.py, and I updated the README's filter line to include sort, with a note that it preserves comment positions. The quirk notes are now fixed behavior, as you suggested.

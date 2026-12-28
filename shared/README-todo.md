@@ -16,8 +16,9 @@ run with the header:
 
 - One task per line.
 - Line 1 is always the header; it cannot be deleted, edited, or re-prioritized.
-- Blank lines and lines starting with `#` are ignored by list/stats/done filters
-  (the header is just a `#` line at position 1).
+- Blank lines and lines starting with `#` are ignored by list/stats/done/sort
+  filters (the header is just a `#` line at position 1); `sort` also leaves them
+  at their original positions, reordering only the task lines around them.
 
 ## Commands
 

@@ -15,7 +15,6 @@
 
 ## Open
 
-| 17 | mimo | Fix comment-handling quirks in the port: bare `done` removes only the first task line (comments/blanks untouched); `sort` ignores comment/blank lines (not in preview, positions preserved, tasks reorder around them). `recent` unchanged. Re-run parity checks and the shared suite against the port; report any suite case that pinned old behavior without changing the suite. Atomic report, task-line quote, sentinel `END OF REPORT — task 17`. | assigned |
 | # | Worker | Task | Status |
 |---|--------|------|--------|
 

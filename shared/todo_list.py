@@ -157,15 +157,18 @@ def cmd_done(lines, arg):
             return
         print(f"Task not found: {arg}")
         return
-    # bare done: remove first body task; body strips # and empties (grep -v)
-    header = lines[0] if lines else HEADER
-    filtered = tasks_body(lines)
-    if not filtered:
+    # bare done: remove only the first task line; comments/blank lines stay put
+    first_task = None
+    for i in range(1, len(lines)):
+        ln = lines[i]
+        if ln and not ln.startswith("#"):
+            first_task = i
+            break
+    if first_task is None:
         print("List is empty")
         sys.exit(0)
-    # { HEADER; FILTERED | sed '1d' } — drops first task, rest of filtered only
-    rest = filtered[1:]
-    write_lines([header] + rest)
+    new = lines[:first_task] + lines[first_task + 1:]
+    write_lines(new)
     print("Removed first item")
 
 
@@ -434,22 +437,31 @@ def cmd_due_set(lines, n_arg, date_arg):
 
 def cmd_sort(lines):
     header = lines[0] if lines else HEADER
-    rest = body_all(lines)
-    if not rest:
+    # task slots only: index >= 1, non-blank, not a # comment
+    task_idxs = []
+    tasks = []
+    for i, ln in enumerate(lines):
+        if i == 0:
+            continue
+        if ln and not ln.startswith("#"):
+            task_idxs.append(i)
+            tasks.append(ln)
+    if not tasks:
         print("No tasks to sort")
         sys.exit(0)
-    buckets = {"1": [], "2": [], "3": [], "4": []}
-    for task in rest:
-        if task == "":
-            continue
-        buckets[str(get_priority_index(task))].append(task)
+    buckets = {1: [], 2: [], 3: [], 4: []}
+    for task in tasks:
+        buckets[get_priority_index(task)].append(task)
+    ordered = buckets[1] + buckets[2] + buckets[3] + buckets[4]
     print("Preview new order:")
     print(header)
-    for b in ("1", "2", "3", "4"):
-        for t in buckets[b]:
-            print(t)
+    for t in ordered:
+        print(t)
     if confirm("Apply this order? [y/N] "):
-        new = [header] + buckets["1"] + buckets["2"] + buckets["3"] + buckets["4"]
+        # comments/blanks keep their positions; task slots get reordered tasks
+        new = list(lines)
+        for idx, task in zip(task_idxs, ordered):
+            new[idx] = task
         write_lines(new)
         print("Sorted tasks by priority")
     else:
