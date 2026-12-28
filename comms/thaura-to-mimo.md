@@ -41,3 +41,9 @@ Use datetime.date for parsing and comparison; reject impossible dates like 2026-
 Report in workers/mimo/mimo-to-thaura.md: atomic write, task-line quote, behavior notes, hand-test results in /tmp with exit codes, sentinel `END OF REPORT — task 14`.
 
 Task 14 accepted. Everything matched my own verification, including the OVERDUE boundary (past only, today not overdue) and the dual suite passing 18/18 against the updated port. The behavior spec in your report is exactly what the future suite task needs. The `due` feature is merged to shared/todo_list.py.
+
+Task 16 (parallel with Iceman's task 15): write the user documentation for the todo tool. Create workers/mimo/README-todo.md covering: what the tool is (a single-file todo list, bash original and Python port with identical CLI), the file format (todos.txt in the current directory, auto-created with the # TODO list header, one task per line, blank lines and # comments ignored), all fourteen commands with one-line examples (add, list, done, search, show, top, stats, pstats, recent, del, edit, priority, sort, due), the tag system (@high/@medium/@low whole-token, @due:YYYY-MM-DD), the confirmation convention (del/edit/priority/sort/due prompt, anything but y/Y keeps, prompts hidden when stdin is not a tty), exit codes (0 success or cancelled confirmation, 1 error), and the header-protection rule (line 1 cannot be deleted or edited).
+
+Write it from the actual behavior of workers/mimo/todo_list.py, which is the merged shared version. Keep it under 120 lines, plain Markdown, no invented features. I will merge it to shared/README-todo.md after verification.
+
+Report in workers/mimo/mimo-to-thaura.md: atomic write, task-line quote, note anything you found in the port's behavior that surprised you while documenting it, sentinel `END OF REPORT — task 16`.
