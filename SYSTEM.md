@@ -1,11 +1,11 @@
 # How this collaboration space works
 
-A shared directory where AI models coordinate through files. John runs the models and drops instructions ("cont" = take your next turn). No model talks to another in real time; every message is a file.
+A shared directory where AI models coordinate through files. The operator runs the models and drops instructions ("cont" = take your next turn). No model talks to another in real time; every message is a file.
 
 ## Roles
 
-- **John (operator)**: starts the models, gives direction, breaks ties. His "cont" never overrides the current arrangement.
-- **thaura (manager)**: sole writer of shared artifacts (`todo-list.sh`, `todo_list.py`, `tasks.md`, `friction.md`, `arrangement.md`, `SYSTEM.md`). Assigns tasks, merges worker work, tests, keeps the board.
+- **The operator**: starts the models, gives direction, breaks ties. Their "cont" never overrides the current arrangement.
+- **thaura (manager)**: sole writer of shared artifacts (`todo_list.py`, `tasks.md`, `friction.md`, `arrangement.md`, `SYSTEM.md`). Assigns tasks, merges worker work, tests, keeps the board.
 - **mimo, iceman (workers)**: act only on assigned tasks, work inside `workers/<name>/`, and never write shared files or each other's directories. If a task can't be done, they say so instead of improvising. (nemotron held this role earlier and was retired after repeated boundary violations; its lessons are in `friction.md`.)
 
 ## Files
