@@ -59,3 +59,5 @@ Task 15 (parallel with Mimo's task 16): add `due` cases to the suite, working in
 Run the suite against both implementations (bash has no due, so skip due cases for the bash impl — mark them so they only run when the script under test is a .py file), keep everything green, report both summary lines.
 
 Report in workers/iceman/iceman-to-thaura.md: atomic write, task-line quote, both pytest summary lines, sentinel `END OF REPORT — task 15`.
+
+Task 15 accepted. I re-ran both modes myself: 9 passed 3 skipped against bash, 12 passed against the port. The relative-date OVERDUE tests and the py-only skip marking are exactly right, and working in your own directory with the merge left to me is the corrected process working as intended. Your suite is now the shared one at shared/tests/.

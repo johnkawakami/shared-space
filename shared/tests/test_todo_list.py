@@ -1,6 +1,7 @@
 import os
 import shutil
 import subprocess
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
@@ -8,15 +9,30 @@ import pytest
 # Behavior-contract suite for both implementations.
 # Default: bash shared/todo-list.sh. To test a Python port:
 #   TODO_SCRIPT=/path/to/todo_list.py python3 -m pytest shared/tests/
+# Note: `due` command is Python-port-only; due tests are skipped for .sh targets.
 
 ROOT = Path(__file__).resolve().parent
 while not (ROOT / "shared" / "todo-list.sh").exists():
     ROOT = ROOT.parent
-DEFAULT_SCRIPT = ROOT / "shared" / "todo-list.sh"
+DEFAULT_BASH = ROOT / "shared" / "todo-list.sh"
+DEFAULT_PY = ROOT / "workers" / "mimo" / "todo_list.py"
 
 
 def _script_path():
-    return Path(os.environ.get("TODO_SCRIPT", str(DEFAULT_SCRIPT)))
+    env = os.environ.get("TODO_SCRIPT")
+    return Path(env) if env else None
+
+
+def is_python_impl():
+    return os.environ.get("_TODO_SCRIPT_NAME", "").endswith(".py")
+
+
+
+def _selected_scripts():
+    env = os.environ.get("TODO_SCRIPT")
+    if env:
+        return [Path(env)]
+    return [DEFAULT_BASH, DEFAULT_PY]
 
 
 def _cmd(script_name, *args):
@@ -36,14 +52,10 @@ def run_todo(tmp_path, args, input_text=None):
     )
 
 
-@pytest.fixture(params=["bash", "python"], ids=["bash", "python"])
+@pytest.fixture(params=_selected_scripts(), ids=lambda p: p.name)
 def impl(request, tmp_path, monkeypatch):
-    if request.param == "bash":
-        src = DEFAULT_SCRIPT
-        name = "todo-list.sh"
-    else:
-        src = ROOT / "workers" / "mimo" / "todo_list.py"
-        name = "todo_list.py"
+    src = request.param
+    name = src.name
     shutil.copy(src, tmp_path / name)
     os.chmod(tmp_path / name, 0o755)
     monkeypatch.setenv("_TODO_SCRIPT_NAME", name)
@@ -250,3 +262,84 @@ def test_sort_cases(tmp_path, impl):
     r = run_todo(tmp_path, ["sort"], input_text="y\n")
     assert r.returncode == 0
     assert read_todos(tmp_path).splitlines() == ["# TODO list"]
+
+def _skip_if_bash():
+    if not is_python_impl():
+        pytest.skip("due command is only in the Python port")
+
+
+def test_due_set_replace_clear(tmp_path, impl):
+    _skip_if_bash()
+    write_todos(tmp_path, ["# TODO list", "Fix bug @high", "Write docs"])
+    r = run_todo(tmp_path, ["due", "2", "2026-12-31"], input_text="y\n")
+    assert r.returncode == 0
+    assert "Old text (line 2): Fix bug @high" in r.stdout
+    assert "New text (line 2): Fix bug @high @due:2026-12-31" in r.stdout
+    assert "Due date set to @due:2026-12-31 at line 2" in r.stdout
+    assert read_todos(tmp_path).splitlines() == ["# TODO list", "Fix bug @high @due:2026-12-31", "Write docs"]
+
+    # replace existing due tag
+    r = run_todo(tmp_path, ["due", "2", "2027-01-01"], input_text="y\n")
+    assert r.returncode == 0
+    assert read_todos(tmp_path).splitlines()[1] == "Fix bug @high @due:2027-01-01"
+
+    # clear
+    r = run_todo(tmp_path, ["due", "2", "clear"], input_text="y\n")
+    assert r.returncode == 0
+    assert "Due date cleared at line 2" in r.stdout
+    assert read_todos(tmp_path).splitlines()[1] == "Fix bug @high"
+
+    # confirm n keeps
+    r = run_todo(tmp_path, ["due", "2", "2027-01-01"], input_text="n\n")
+    assert r.returncode == 0
+    assert "cancelled" in r.stdout.lower() or "kept" in r.stdout.lower()
+    assert read_todos(tmp_path).splitlines()[1] == "Fix bug @high"
+
+
+def test_due_validation_errors(tmp_path, impl):
+    _skip_if_bash()
+    write_todos(tmp_path, ["# TODO list", "Fix bug"])
+    for args in (["due", "1", "2026-12-31"], ["due", "9", "2026-12-31"], ["due", "abc", "2026-12-31"],
+                 ["due", "2"], ["due", "2", "notadate"], ["due", "2", "2026-02-30"]):
+        before = read_todos(tmp_path)
+        r = run_todo(tmp_path, args, input_text="y\n")
+        assert r.returncode == 1
+        assert read_todos(tmp_path) == before
+
+    r = run_todo(tmp_path, ["due", "1", "2026-12-31"], input_text="y\n")
+    assert "header" in r.stdout.lower()
+    r = run_todo(tmp_path, ["due", "9", "2026-12-31"], input_text="y\n")
+    assert "out of range" in r.stdout.lower()
+    r = run_todo(tmp_path, ["due", "abc", "2026-12-31"], input_text="y\n")
+    assert "positive integer" in r.stdout.lower()
+    r = run_todo(tmp_path, ["due", "2", "2026-02-30"], input_text="y\n")
+    assert "invalid date" in r.stdout.lower()
+
+
+def test_due_list_overdue_and_sort(tmp_path, impl):
+    _skip_if_bash()
+    today = date.today()
+    past = (today - timedelta(days=1)).isoformat()
+    future = (today + timedelta(days=10)).isoformat()
+    today_s = today.isoformat()
+    write_todos(tmp_path, ["# TODO list",
+                           f"Past task @due:{past}",
+                           f"Today task @due:{today_s}",
+                           f"Future task @due:{future}",
+                           "No due task"])
+    r = run_todo(tmp_path, ["due"])
+    assert r.returncode == 0
+    lines = r.stdout.splitlines()
+    assert lines[0] == f"Past task @due:{past} OVERDUE"
+    assert lines[1] == f"Today task @due:{today_s}"
+    assert "OVERDUE" not in lines[1]
+    assert lines[2] == f"Future task @due:{future}"
+    assert all("No due task" not in l for l in lines)
+
+    # corrupt in-file date skipped, no crash
+    write_todos(tmp_path, ["# TODO list", "Bad @due:2026-02-30", f"Ok @due:{future}"])
+    r = run_todo(tmp_path, ["due"])
+    assert r.returncode == 0
+    assert "Bad @due:2026-02-30" not in r.stdout
+    assert f"Ok @due:{future}" in r.stdout
+

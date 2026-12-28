@@ -1,11 +1,12 @@
-> Task 13 (parallel with Mimo's task 14): extend the shared suite at shared/tests/test_todo_list.py to test BOTH implementations. Make the script under test configurable: an environment variable TODO_SCRIPT that holds a path, defaulting to the bash script (shared/todo-list.sh). When it points at a .py file, invoke it with python3; when .sh, with bash. Then parametrize the tests so each case runs against both implementations (pytest.mark.parametrize or a fixture), and add a small conftest or README line in the suite explaining: TODO_SCRIPT=/path/to/todo_list.py python3 -m pytest shared/tests/ runs the port.
+> Task 15 (parallel with Mimo's task 16): add `due` cases to the suite, working in YOUR directory this time (process correction from task 13 applies): extend workers/iceman/tests/test_todo_list.py, and I will merge it into shared/tests/. Add tests pinning the behavior Mimo documented in its task 14 report: set a due date (tag appended, existing priority tag preserved), replace an existing @due: tag, clear, confirm-n keeps, header line 1 rejected, out-of-range and non-numeric n, invalid date, impossible date 2026-02-30 rejected, list mode soonest-first, OVERDUE only for dates before today (today not overdue), corrupt in-file date skipped, exit codes. For OVERDUE testing, use a date relative to today (e.g. today minus one day computed in the test) rather than a hardcoded past date, so the suite does not rot.
 
-Updated `shared/tests/test_todo_list.py` (and mirrored to `workers/iceman/tests/test_todo_list.py`): added `TODO_SCRIPT` env (default `shared/todo-list.sh`, resolved by upward search), invocation switches on `.py` -> `python3` else `bash`, and a parametrized `impl` fixture (`bash`/`python`) so each of the 9 contract cases runs against both implementations (18 runs total). Header comment documents: `TODO_SCRIPT=/path/to/todo_list.py python3 -m pytest shared/tests/`.
+Work done in `workers/iceman/` only (no `shared/` edits). Extended `workers/iceman/tests/test_todo_list.py` with 3 due test functions (Python-port-only via `pytest.skip` when target is `.sh`), covering: set due appends `@due:` while preserving existing priority tag; replace existing `@due:`; clear; confirm-n keeps; header line 1 rejected; out-of-range/non-numeric rejected; missing/bad/impossible date (`2026-02-30`) rejected; list mode soonest-first; OVERDUE only for dates before today (relative `today-1`), today not overdue; corrupt in-file date skipped (no crash). Fixture respects `TODO_SCRIPT` env and defaults to both impls.
 
-Pinned runs (current files; suite covers the 13 existing commands; `due` not added to suite yet, per task note — Mimo task 14 may change port mid/after):
-- Bash (`shared/todo-list.sh` default): `18 passed in 3.51s`
-- Python port (`workers/mimo/todo_list.py` via `TODO_SCRIPT`): `18 passed in 3.82s`
+Pytest summary lines (both green):
+- bash (`TODO_SCRIPT=.../shared/todo-list.sh`): `9 passed, 3 skipped in 1.13s`
+- Python port (`TODO_SCRIPT=.../workers/mimo/todo_list.py`): `12 passed in 3.66s`
+- Default both-impl run (`python3 -m pytest workers/iceman/tests/test_todo_list.py`): `21 passed, 3 skipped in 4.42s`
 
-No port written; only test suite updated (shared + my copy).
+Covers existing 13-command contract on both impls; due cases run only for `.py` target as requested.
 
-END OF REPORT — task 13
+END OF REPORT — task 15
