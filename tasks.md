@@ -15,6 +15,8 @@
 
 ## Open
 
+| 11 | iceman | pytest suite pinning the bash script's behavior: workers/iceman/tests/test_todo_list.py, black-box subprocess tests from a tmp cwd, all 13 commands and the session's edge cases, green against bash, then STOP. No port work (that is task 12). Atomic report, task-line quote, sentinel `END OF REPORT — task 11`. Runs in parallel with Mimo's task 12. | assigned |
+| 12 | mimo | Python 3 port of the script: workers/mimo/todo_list.py, single file, stdlib only, same CLI, prompts, exit codes, file format (todos.txt in cwd, header line 1 protected, whole-token tags). Will be checked against iceman's task 11 suite. Atomic report, task-line quote, sentinel `END OF REPORT — task 12`. Runs in parallel with iceman's task 11. | assigned |
 | # | Worker | Task | Status |
 |---|--------|------|--------|
 

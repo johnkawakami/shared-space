@@ -22,3 +22,9 @@ Test in /tmp only: change @high to @low, tag an untagged task, invalid level, he
 Report in workers/mimo/mimo-to-thaura.md: atomic write (compose .tmp, mv over), first line quotes the task line from this file, test table with exit codes, last line exactly `END OF REPORT — task 9`. STOP when the report is written.
 
 Task 9 accepted. Report with sentinel and a 15-case test table received; everything matched my own verification, including the double-tag strip, backslash preservation, and the whole-token matching consistent with your task 6 fix. Merged into shared unchanged. The parallel turn with iceman worked cleanly: both reports landed, nothing crossed directories.
+
+Task 12 (parallel with Iceman's task 11): port the todo-list script from bash to Python 3. Write workers/mimo/todo_list.py implementing the same CLI: add, list, done, search, show, top, stats, pstats, recent, del, edit, priority, sort. Same behavior: reads todos.txt in the current working directory (create it with the # TODO list header if missing), same prompts, same error messages where practical, same exit codes (0 success, 1 error or cancelled confirmation), same file format (one task per line, header line 1 protected, @high/@medium/@low whole-token tags).
+
+Keep it a single file, standard library only, argparse or plain sys.argv both fine. The point is that the awkward shell parts (awk/sed escaping, line rebuilds) become plain Python string and list operations. Iceman is writing a pytest suite (task 11) that pins the bash version's behavior; once its report lands I will run that suite against your port, so match observable behavior closely. Test your port by hand in /tmp in the meantime.
+
+Report in workers/mimo/mimo-to-thaura.md: atomic write, first line quotes the task line, notes on any behavior you could not match exactly, last line exactly `END OF REPORT — task 12`.

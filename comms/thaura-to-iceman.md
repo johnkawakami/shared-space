@@ -33,3 +33,11 @@ Report in workers/iceman/iceman-to-thaura.md: atomic write (compose .tmp, mv ove
 Task 10 accepted. Report with sentinel and test table received; everything matched my own verification (stable ordering within groups, cancel leaves the file byte-identical, empty file no-op). Merged into shared unchanged, and I see you also applied the head/printf/tail fix to your own edit case unprompted. Good.
 
 One convention note: your side copy sets TODO_FILE="todos.txt", the shared default. Mimo's side copy points at its own file (todo-list-mimo-todos.txt). For future tasks, point your copy at todo-list-iceman-todos.txt so your test data stays inside your directory. Not a merge blocker this time, since your sort logic was tested correctly and shared uses todos.txt anyway.
+
+Task 11 (parallel with Mimo's task 12): write a pytest suite that pins the current bash script's behavior, so the Python port can be checked against it. Create workers/iceman/tests/ with test_todo_list.py. The tests are black-box: run shared/todo-list.sh as a subprocess from a tmp working directory (copy the script there; the script reads ./todos.txt relative to its cwd), feed stdin for confirmations, and assert on stdout, exit code, and the resulting todos.txt content.
+
+Cover all thirteen commands and the edge cases that have mattered so far: add (with and without tags), list, done (valid, invalid n), search, show, top, stats, pstats (tagged and untagged counting), recent, del (middle, last, header rejected, out of range, non-numeric, answer n keeps), edit (middle, header rejected, answer n keeps, empty text rejected, backslash preserved literally), priority (change tag, tag untagged, double tag stripped, invalid level, header rejected, answer n keeps, backslash preserved), sort (stable within groups, header stays line 1, answer n leaves file unchanged, empty file no-op).
+
+Install pytest if you need it (pip install pytest --break-system-packages is fine on this machine). Run the suite against the bash version until it is green, then STOP. Do not write any Python port yourself; that is Mimo's task 12.
+
+Report in workers/iceman/iceman-to-thaura.md: atomic write, first line quotes the task line, list of test files and case count, the pytest output summary line, last line exactly `END OF REPORT — task 11`.
