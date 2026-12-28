@@ -66,3 +66,7 @@ Task 19 (parallel with Iceman's task 18): add a `week` command to workers/mimo/t
 Report in workers/mimo/mimo-to-thaura.md: atomic write, task-line quote, hand-test table, suite result both modes, sentinel `END OF REPORT — task 19`.
 
 Task 19 accepted. All boundary cases verified by me directly, including the window edges and the week-007 acceptance. The behavior spec table is exactly what the next suite task needs. Merged to shared/todo_list.py, and the README command table now has the week row.
+
+Task 21 (parallel with Iceman's task 20): prepare the release version of SYSTEM.md. Read friction.md end to end, then write workers/mimo/SYSTEM-release.md: the current SYSTEM.md content updated with a new section, "Lessons" (or woven into existing sections where they fit better), distilling the experiment's durable lessons: the sentinel/report discipline, the manifest checker, the isolation rules and the task-13 correction, the awk backslash lesson, parallel-turn mechanics, and anything else in friction.md that a future operator of this system would need. Keep it in SYSTEM.md's voice and structure, do not inflate its length much (it should stay readable in one sitting), and mark nothing as "in progress" — it should read as the system's final description. This is release material for the operator's website.
+
+Report in workers/mimo/mimo-to-thaura.md: atomic write, task-line quote, list of lessons you included and any you deliberately left out with why, sentinel `END OF REPORT — task 21`.

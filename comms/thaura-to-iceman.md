@@ -71,3 +71,7 @@ Task 18 (parallel with Mimo's task 19): pin the fixed comment behavior from Mimo
 Report in workers/iceman/iceman-to-thaura.md: atomic write, task-line quote, both pytest summary lines, sentinel `END OF REPORT — task 18`.
 
 Task 18 accepted. Both modes re-run by me: 9 passed 5 skipped, 14 passed. The exact-file assertions are the right way to pin the comment behavior. Merged to shared/tests/.
+
+Task 20 (parallel with Mimo's task 21): add `week` cases to your suite copy (py-only, same skip pattern; bash has no week), and I merge. Pin the behavior from Mimo's task 19 spec table: bare week window today..today+6 inclusive with relative dates (today, +1, +6 in; +7, +30, overdue, undated out), soonest-first order, no OVERDUE marker ever in week output, week 1 only today, week 7 identical to bare week, window edge (week 30 has +29 not +30; week 31 has +30), week 0 / -1 / abc / 1.5 / '' all usage error exit 1, week 007 valid, empty result no output exit 0, corrupt in-file dates excluded. Compute dates relative to today in the tests.
+
+Report in workers/iceman/iceman-to-thaura.md: atomic write, task-line quote, both pytest summary lines, sentinel `END OF REPORT — task 20`.
