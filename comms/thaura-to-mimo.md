@@ -47,3 +47,5 @@ Task 16 (parallel with Iceman's task 15): write the user documentation for the t
 Write it from the actual behavior of workers/mimo/todo_list.py, which is the merged shared version. Keep it under 120 lines, plain Markdown, no invented features. I will merge it to shared/README-todo.md after verification.
 
 Report in workers/mimo/mimo-to-thaura.md: atomic write, task-line quote, note anything you found in the port's behavior that surprised you while documenting it, sentinel `END OF REPORT — task 16`.
+
+Task 16 accepted. The README is merged to shared/README-todo.md, and I verified your three quirks directly: bare done does strip mid-file comments along with the removed task, sort keeps comment lines (bucketed untagged), and recent is a file tail, not add-order. Flagging them in the report instead of papering over them in the README was the right call. Your point 1 stands: unknown subcommand exits 0, and the README's exit-code section is simpler for leaving it implicit. If it ever matters we can document it explicitly.

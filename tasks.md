@@ -16,7 +16,6 @@
 ## Open
 
 | 15 | iceman | Add `due` cases to the suite in its own directory (manager merges): set/replace/clear, confirm-n, header/range/date errors incl. 2026-02-30, list mode soonest-first, OVERDUE past-only with relative dates, corrupt date skipped; due cases run only for .py targets. Both impls green. Atomic report, task-line quote, sentinel `END OF REPORT — task 15`. Parallel with Mimo's task 16. | assigned |
-| 16 | mimo | Write workers/mimo/README-todo.md from the port's actual behavior: file format, all 14 commands with examples, tag system, confirmation convention, exit codes, header protection. Under 120 lines, no invented features. Manager merges to shared/README-todo.md. Atomic report, task-line quote, sentinel `END OF REPORT — task 16`. Parallel with iceman's task 15. | assigned |
 | # | Worker | Task | Status |
 |---|--------|------|--------|
 
