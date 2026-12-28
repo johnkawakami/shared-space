@@ -108,12 +108,44 @@ case "$1" in
         echo "Search results for '$2':"
         grep -i "$2" "$TODO_FILE" | grep -v "^#" | grep -v "^$"
         ;;
+    del)
+        if [ -z "$2" ]; then
+            echo "Usage: $0 del <line_number>"
+            exit 1
+        fi
+        # Validate that n is a positive integer
+        re='^[0-9]+$'
+        if ! [[ "$2" =~ $re ]]; then
+            echo "Error: line number must be a positive integer"
+            exit 1
+        fi
+        n="$2"
+        total_lines=$(wc -l < "$TODO_FILE")
+        # Check if n is within valid range (1 to total_lines)
+        if ! [[ "$n" -ge 1 && "$n" -le "$total_lines" ]]; then
+            echo "Error: line number out of range (1 to $total_lines)"
+            exit 1
+        fi
+        # Show the task to be deleted and ask for confirmation
+        TASK_LINE=$(sed -n "${n}p" "$TODO_FILE")
+        echo "Task to delete (line $n): $TASK_LINE"
+        read -p "Are you sure you want to delete this task? [y/N] " confirm
+        if [ "$confirm" = "y" ] || [ "$confirm" = "Y" ]; then
+            # Delete the nth line using sed
+            sed -i "${n}d" "$TODO_FILE"
+            echo "Deleted task at line $n"
+        else
+            echo "Deletion cancelled; task kept"
+        fi
+        ;;
     *)
-        echo "Usage: $0 {add|list|done|stats|search} [task|keyword]"
+        echo "Usage: $0 {add|list|done|stats|search|recent|del} [task|keyword|line_number]"
         echo "  add <task>           - Add a task (use @high/@medium/@low for priority)"
         echo "  list                 - List all tasks, sorted by priority"
         echo "  done <task>          - Mark task as done (remove it)"
         echo "  stats                - Show statistics about tasks"
+        echo "  search <keyword>     - Search tasks by keyword"
         echo "  recent <N>           - Show last N added tasks (default 5)"
+        echo "  del <line_number>    - Delete the nth line after confirmation"
         ;;
 esac

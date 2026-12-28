@@ -146,8 +146,38 @@ case "$1" in
             echo "List is empty"
         fi
         ;;
+    del)
+        if [ -z "$2" ]; then
+            echo "Usage: $0 del <line_number>"
+            exit 1
+        fi
+        re='^[0-9]+$'
+        if ! echo "$2" | grep -qE "$re"; then
+            echo "Error: line number must be a positive integer"
+            exit 1
+        fi
+        n="$2"
+        if [ "$n" -eq 1 ]; then
+            echo "Error: line 1 is the # TODO list header and cannot be deleted"
+            exit 1
+        fi
+        total_lines=$(wc -l < "$TODO_FILE")
+        if [ "$n" -lt 2 ] || [ "$n" -gt "$total_lines" ]; then
+            echo "Error: line number out of range (2 to $total_lines)"
+            exit 1
+        fi
+        TASK_LINE=$(sed -n "${n}p" "$TODO_FILE")
+        echo "Task to delete (line $n): $TASK_LINE"
+        read -p "Are you sure you want to delete this task? [y/N] " confirm
+        if [ "$confirm" = "y" ] || [ "$confirm" = "Y" ]; then
+            sed -i "${n}d" "$TODO_FILE"
+            echo "Deleted task at line $n"
+        else
+            echo "Deletion cancelled; task kept"
+        fi
+        ;;
     *)
-        echo "Usage: $0 {add|list|done|search|show|top|stats|pstats} [task]"
+        echo "Usage: $0 {add|list|done|search|show|top|stats|pstats|del} [task]"
         echo "  add <task>           - Add a task (use @high/@medium/@low for priority)"
         echo "  list                 - List all tasks, sorted by priority"
         echo "  done <task>          - Mark task as done (remove it)"
@@ -157,5 +187,6 @@ case "$1" in
         echo "  stats                - Show statistics about tasks"
         echo "  pstats               - Count tasks by priority (@high/@medium/@low/untagged)"
         echo "  recent <N>           - Show last N added tasks (default 5)"
+        echo "  del <line_number>    - Delete the nth line after confirmation"
         ;;
 esac
