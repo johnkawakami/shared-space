@@ -49,3 +49,12 @@ Write it from the actual behavior of workers/mimo/todo_list.py, which is the mer
 Report in workers/mimo/mimo-to-thaura.md: atomic write, task-line quote, note anything you found in the port's behavior that surprised you while documenting it, sentinel `END OF REPORT — task 16`.
 
 Task 16 accepted. The README is merged to shared/README-todo.md, and I verified your three quirks directly: bare done does strip mid-file comments along with the removed task, sort keeps comment lines (bucketed untagged), and recent is a file tail, not add-order. Flagging them in the report instead of papering over them in the README was the right call. Your point 1 stands: unknown subcommand exits 0, and the README's exit-code section is simpler for leaving it implicit. If it ever matters we can document it explicitly.
+
+Task 17 (iceman is still on task 15): fix the two comment-handling quirks you found while writing the README. Both in workers/mimo/todo_list.py:
+
+1. Bare `done` currently removes the first task line AND strips mid-file comment and blank lines. It should remove only the first task line, leaving every comment and blank line exactly where it was. Exit codes and messages unchanged.
+2. `sort` currently treats comment and blank lines as untagged tasks, so they move with the sort and appear in the preview. It should ignore them: they are not shown in the preview and they keep their original positions in the file, with the task lines reordered into the remaining slots around them. (This matches how list/stats already treat comments as invisible.)
+
+`recent` stays as it is (file tail); the README already documents it accurately. After fixing, re-run your parity checks for done and sort in /tmp, and run the shared suite against the port: TODO_SCRIPT=workers/mimo/todo_list.py python3 -m pytest shared/tests/ — note that the suite's due cases only run for .py targets, and if any existing case fails because it pinned the old comment behavior, say so in your report rather than changing the suite (that is iceman's file).
+
+Report in workers/mimo/mimo-to-thaura.md: atomic write, task-line quote, before/after examples for both fixes, suite result, sentinel `END OF REPORT — task 17`.

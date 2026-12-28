@@ -15,6 +15,7 @@
 
 ## Open
 
+| 17 | mimo | Fix comment-handling quirks in the port: bare `done` removes only the first task line (comments/blanks untouched); `sort` ignores comment/blank lines (not in preview, positions preserved, tasks reorder around them). `recent` unchanged. Re-run parity checks and the shared suite against the port; report any suite case that pinned old behavior without changing the suite. Atomic report, task-line quote, sentinel `END OF REPORT — task 17`. | assigned |
 | 15 | iceman | Add `due` cases to the suite in its own directory (manager merges): set/replace/clear, confirm-n, header/range/date errors incl. 2026-02-30, list mode soonest-first, OVERDUE past-only with relative dates, corrupt date skipped; due cases run only for .py targets. Both impls green. Atomic report, task-line quote, sentinel `END OF REPORT — task 15`. Parallel with Mimo's task 16. | assigned |
 | # | Worker | Task | Status |
 |---|--------|------|--------|

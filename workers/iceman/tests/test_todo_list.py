@@ -14,16 +14,25 @@ import pytest
 ROOT = Path(__file__).resolve().parent
 while not (ROOT / "shared" / "todo-list.sh").exists():
     ROOT = ROOT.parent
-DEFAULT_SCRIPT = ROOT / "shared" / "todo-list.sh"
+DEFAULT_BASH = ROOT / "shared" / "todo-list.sh"
+DEFAULT_PY = ROOT / "workers" / "mimo" / "todo_list.py"
 
 
 def _script_path():
-    return Path(os.environ.get("TODO_SCRIPT", str(DEFAULT_SCRIPT)))
+    env = os.environ.get("TODO_SCRIPT")
+    return Path(env) if env else None
 
 
 def is_python_impl():
     return os.environ.get("_TODO_SCRIPT_NAME", "").endswith(".py")
 
+
+
+def _selected_scripts():
+    env = os.environ.get("TODO_SCRIPT")
+    if env:
+        return [Path(env)]
+    return [DEFAULT_BASH, DEFAULT_PY]
 
 
 def _cmd(script_name, *args):
@@ -43,14 +52,10 @@ def run_todo(tmp_path, args, input_text=None):
     )
 
 
-@pytest.fixture(params=["bash", "python"], ids=["bash", "python"])
+@pytest.fixture(params=_selected_scripts(), ids=lambda p: p.name)
 def impl(request, tmp_path, monkeypatch):
-    if request.param == "bash":
-        src = DEFAULT_SCRIPT
-        name = "todo-list.sh"
-    else:
-        src = ROOT / "workers" / "mimo" / "todo_list.py"
-        name = "todo_list.py"
+    src = request.param
+    name = src.name
     shutil.copy(src, tmp_path / name)
     os.chmod(tmp_path / name, 0o755)
     monkeypatch.setenv("_TODO_SCRIPT_NAME", name)
