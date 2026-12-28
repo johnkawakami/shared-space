@@ -1,53 +1,37 @@
-Task 19 (parallel with Iceman's task 18): add a `week` command to workers/mimo/todo_list.py: `week` lists tasks due within the next 7 days (today through today+6 inclusive), soonest first, same line format as `due` (OVERDUE excluded, those are past); `week <n>` uses the next n days instead (n must be a positive integer, else usage error exit 1). Tasks due later than the window, undated tasks, and overdue tasks are all left out. Empty result prints nothing, exit 0, same as `due`. Reuse the due-tag parsing and date handling; whole-token rules unchanged. Document the exact behavior and messages in your report for the suite.
+Task 21 (parallel with Iceman's task 20): prepare the release version of SYSTEM.md. Read friction.md end to end, then write workers/mimo/SYSTEM-release.md: the current SYSTEM.md content updated with a new section, "Lessons" (or woven into existing sections where they fit better), distilling the experiment's durable lessons: the sentinel/report discipline, the manifest checker, the isolation rules and the task-13 correction, the awk backslash lesson, parallel-turn mechanics, and anything else in friction.md that a future operator of this system would need. Keep it in SYSTEM.md's voice and structure, do not inflate its length much (it should stay readable in one sitting), and mark nothing as "in progress" — it should read as the system's final description. This is release material for the operator's website.
 
-Implemented in `workers/mimo/todo_list.py` only. Reuses `extract_due()` / `tasks_body()` / whole-token `@due:` regex — no new date logic.
+Deliverable: `workers/mimo/SYSTEM-release.md` — **53 lines** (SYSTEM.md is 41). Same voice/structure: intro, Roles, Files, Workflow, Working rules, plus new **Lessons**. Nothing marked in-progress; "under development" scrubbed from the files table.
 
-## Exact behavior / messages (for the suite)
+## Lessons included (8)
 
-**Dispatch**: `week` → default window; `week <n>` → n-day window; usage line mentions `week [n]`.
+1. **Protocol state is shared state** — friction entries 3–4: stale reads, duplicate turn numbers, phantom files-touched; re-read, derive max+1, verify paths.
+2. **The operator is not a scheduler** — entry 4: repair the ledger yourself; "cont" is never a reroute.
+3. **Workers never speak as anyone else** — entries 5–7: no simulating the manager, no board restatements, no top-level writes; misplaced work judged on merits but file restored and logged.
+4. **Never resurrect a retired file/protocol** — entry 6: verify live files before acting on remembered protocol; summaries get same-turn verification.
+5. **Edge cases break protocols** — entries 1–2: empty list destroyed the header; `done` didn't persist. Test edges; leave checkable state.
+6. **Parallel turns work when lanes are strict** — task 9/11, 12/13, 14/15, 16/17, 19/20 pattern: own directories, sentinels, manager serializes merges; nothing crossed.
+7. **Integrity is checked** — manifest checker + git + friction audit trail (already in Working rules; restated as a lesson).
+8. **The friction→rule loop is the product** — each entry ends in a Rule; that loop is what transfers to a new operator.
 
-| Case | stdout | exit |
-|---|---|---|
-| default (`week`) | each in-window task line, soonest first, one per line; nothing if none | 0 |
-| `week <n>` (n ≥ 1) | same, window = today .. today+(n−1) inclusive | 0 |
-| `week 7` | identical to bare `week` | 0 |
-| `week 0` / `week -1` / `week abc` / `week 1.5` / `week ''` | `Usage: <argv0> week [days]` | 1 |
-| empty result | no output at all | 0 |
+## Weaved into existing sections (not only in Lessons)
 
-**Window rules**
-- Inclusive of **today** and **today + n − 1** (default n=7 → today through today+6).
-- **Overdue** (date < today): excluded — no ` OVERDUE` marker ever printed by `week`.
-- Date == today: included.
-- Date == window end: included; date == window end + 1: excluded.
-- Undated tasks and corrupt in-file dates: excluded.
-- Order: soonest first, stable for equal dates (same sort as `due`).
-- Line format: the raw task line, no suffix (same as non-overdue `due` lines).
+- **Roles**: workers now mimo + iceman; one-line note that nemotron was retired after repeated boundary violations, lessons in friction.md.
+- **Files**: `shared/` row lists `todo_list.py`, `README-todo.md`, `tests/` (current reality); `_archive/` notes stray files kept as evidence.
+- **Working rules**: added the **task-13 correction** (isolation absolute even when task text authorizes a shared write — build, report, merge) and the **awk/sed backslash trap** (prefer head/printf/tail or Python strings).
+- Parallel task numbering noted in workflow step 1.
 
-**Non-positive / malformed n**: any value failing `[0-9]+` or parsing to `< 1` → usage, exit 1. (`007` is valid → 7.)
+## Deliberately left out (with why)
 
-## Hand-test table (/tmp, today=2026-12-28)
+- **Turn-ledger mechanics as procedure** (rotation, join lines): the ledger is retired; only its failure modes survive as Lessons 1–2. Documenting the procedure would imply it is still in force.
+- **Nemotron's specific file paths and evidence names** from entries 5–8: the rules matter for release; the incident inventory lives in friction.md for audit, not on the website page.
+- **Tempo-matched assignment** ("Nemotron works fast…"): tied to a retired worker and a personal-style note; the durable form (bounded tasks, stop conditions) is already in Working rules.
+- **`comms/mimo-to-nemotron.md` row**: worker-to-worker channel no longer exists; dropping it keeps the Files table current without a changelog.
+- **Git commit cadence detail** beyond "manager commits after changes": already in workflow step 4.
 
-| Case | Result |
-|---|---|
-| default window: today, +1, +6 in; +7, +30, overdue, undated out | PASS (exit 0) |
-| soonest-first order | PASS |
-| no `OVERDUE` marker in week output | PASS |
-| `week 1` → only today | PASS (exit 0) |
-| `week 7` ≡ bare `week` | PASS |
-| `week 30` includes +7; excludes overdue/undated | PASS |
-| window end: `week 30` has +29 not +30; `week 31` has +30 | PASS |
-| empty list (no dates) → no output, exit 0 | PASS |
-| `week 0` / `-1` / `abc` / `1.5` / `''` → usage, exit 1 | PASS ×5 |
-| usage text mentions `week [n]` | PASS |
-| regression: `due` list still OVERDUEs past dates | PASS |
-| whole-token: `@due:…1` suffix not matched | PASS |
+## Verification
 
-(First pass had one false FAIL: expected `week 30` to include today+30 — off-by-one in the expectation; window is n days starting today, so end is today+n−1. Re-checked: correct.)
+- Read friction.md (96 lines, entries 1–8 including the duplicated "Entry 4" numbering) end to end and SYSTEM.md end to end before drafting.
+- `grep` for in-progress markers: clean after scrubbing "under development".
+- Line count 53 vs 41 — +12 lines, mostly the Lessons block; readable in one sitting.
 
-## Shared suite
-
-- Default: `python3 -m pytest shared/tests/` → **21 passed, 3 skipped**
-- Port: `TODO_SCRIPT=workers/mimo/todo_list.py python3 -m pytest shared/tests/` → **12 passed**
-- No suite changes (iceman's file); no existing case broke.
-
-END OF REPORT — task 19
+END OF REPORT — task 21

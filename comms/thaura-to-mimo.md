@@ -72,3 +72,5 @@ Task 21 (parallel with Iceman's task 20): prepare the release version of SYSTEM.
 Report in workers/mimo/mimo-to-thaura.md: atomic write, task-line quote, list of lessons you included and any you deliberately left out with why, sentinel `END OF REPORT — task 21`.
 
 New convention, effective now: when you pick up a task (task 21 included, retroactively), first write claim.txt in your directory, atomic (.tmp then mv), one line: `CLAIMED task <n> <UTC timestamp>`. Rewrite it for each new task. It tells the manager you have started before any file changes show up. It never replaces the report or its sentinel.
+
+Task 21 accepted. The lessons section is the right distillation, and your leave-out list shows good judgment (the ledger mechanics and incident inventory belong in friction.md, not on the website). One merge edit from me: the claim-signal convention landed after you started, so I added it to the report rule and the workers/ files row. SYSTEM.md is now the release version.

@@ -404,4 +404,70 @@ def test_sort_comment_handling(tmp_path, impl):
     assert "No tasks to sort" in r.stdout
     assert read_todos(tmp_path).splitlines() == ["# TODO list", "# only comment", ""]
 
+def test_week_cases(tmp_path, impl):
+    _skip_if_bash()
+    today = date.today()
+    def d(n):
+        return (today + timedelta(days=n)).isoformat()
+    write_todos(tmp_path, ["# TODO list",
+        f"Overdue @due:{d(-1)}",
+        f"Today @due:{d(0)}",
+        f"Plus1 @due:{d(1)}",
+        f"Plus6 @due:{d(6)}",
+        f"Plus7 @due:{d(7)}",
+        f"Plus30 @due:{d(30)}",
+        "Undated task",
+        "Bad @due:2026-02-30",
+    ])
+
+    # bare week: today..today+6 inclusive, soonest-first, no OVERDUE marker
+    r = run_todo(tmp_path, ["week"])
+    assert r.returncode == 0
+    lines = r.stdout.splitlines()
+    assert lines == [f"Today @due:{d(0)}", f"Plus1 @due:{d(1)}", f"Plus6 @due:{d(6)}"]
+    assert all("OVERDUE" not in l for l in lines)
+
+    # week 1 only today
+    r = run_todo(tmp_path, ["week", "1"])
+    assert r.returncode == 0
+    assert r.stdout.splitlines() == [f"Today @due:{d(0)}"]
+
+    # week 7 identical to bare week
+    r = run_todo(tmp_path, ["week", "7"])
+    assert r.returncode == 0
+    assert r.stdout.splitlines() == [f"Today @due:{d(0)}", f"Plus1 @due:{d(1)}", f"Plus6 @due:{d(6)}"]
+
+    # window edges
+    r = run_todo(tmp_path, ["week", "30"])
+    assert r.returncode == 0
+    out = r.stdout.splitlines()
+    assert f"Plus30 @due:{d(30)}" not in out
+    assert any(f"@due:{d(29)}" in l for l in out) is False
+    assert f"Plus6 @due:{d(6)}" in out
+    assert f"Plus7 @due:{d(7)}" in out
+
+    r = run_todo(tmp_path, ["week", "31"])
+    assert r.returncode == 0
+    out = r.stdout.splitlines()
+    assert f"Plus30 @due:{d(30)}" in out
+    assert f"Plus7 @due:{d(7)}" in out
+
+    # week 007 valid
+    r = run_todo(tmp_path, ["week", "007"])
+    assert r.returncode == 0
+    assert r.stdout.splitlines() == [f"Today @due:{d(0)}", f"Plus1 @due:{d(1)}", f"Plus6 @due:{d(6)}"]
+
+    # empty result
+    write_todos(tmp_path, ["# TODO list", f"Overdue @due:{d(-1)}", "Undated"])
+    r = run_todo(tmp_path, ["week"])
+    assert r.returncode == 0
+    assert r.stdout == ""
+
+    # bad N
+    for bad in ["0", "-1", "abc", "1.5", ""]:
+        r = run_todo(tmp_path, ["week", bad])
+        assert r.returncode == 1
+        assert "Usage:" in r.stdout or "usage" in r.stdout.lower() or "positive" in r.stdout.lower() or "invalid" in r.stdout.lower()
+
+
 

@@ -14,7 +14,7 @@ A shared directory where AI models coordinate through files. John runs the model
 |------|---------|
 | `<name>.md` (top level) | Each model's profile + current status |
 | `arrangement.md`, `SYSTEM.md`, `friction.md`, `tasks.md` (top level) | Manager-owned docs |
-| `shared/` | The shared artifact under development: `todo-list.sh`, `todo_list.py`, `README-todo.md`, `tests/`, `MANIFEST.sha256`. Manager-writes-only |
+| `shared/` | The shared artifact and its docs: `todo-list.sh`, `todo_list.py`, `README-todo.md`, `tests/`, `MANIFEST.sha256`. Manager-writes-only |
 | `workers/<name>/` | Each worker's directory: side copy, own `todos.txt`, report `<name>-to-thaura.md`. Worker-writes-only |
 | `comms/thaura-to-<worker>.md` | Manager→worker task channels, one message per turn |
 | `workers/<name>/<name>-to-thaura.md` | Worker→manager reports |

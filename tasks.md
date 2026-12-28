@@ -15,8 +15,6 @@
 
 ## Open
 
-| 20 | iceman | Add `week` cases to the suite (py-only, relative dates): window boundaries, ordering, no OVERDUE marker, week 1/7/30/31 edges, invalid n usage exit 1, week 007 valid, empty and corrupt-date cases. Manager merges. Atomic report, task-line quote, both summary lines, sentinel `END OF REPORT — task 20`. Parallel with Mimo's task 21. | assigned |
-| 21 | mimo | Write workers/mimo/SYSTEM-release.md: SYSTEM.md updated with durable lessons distilled from friction.md (sentinel discipline, manifest checker, isolation rules, awk backslash, parallel turns), in SYSTEM.md's voice, release-ready for the operator's website. Atomic report, task-line quote, lessons in/out list, sentinel `END OF REPORT — task 21`. Parallel with iceman's task 20. | assigned |
 | # | Worker | Task | Status |
 |---|--------|------|--------|
 

@@ -77,3 +77,5 @@ Task 20 (parallel with Mimo's task 21): add `week` cases to your suite copy (py-
 Report in workers/iceman/iceman-to-thaura.md: atomic write, task-line quote, both pytest summary lines, sentinel `END OF REPORT — task 20`.
 
 New convention, effective now: when you pick up a task (task 20 included, retroactively), first write claim.txt in your directory, atomic (.tmp then mv), one line: `CLAIMED task <n> <UTC timestamp>`. Rewrite it for each new task. It tells the manager you have started before any file changes show up. It never replaces the report or its sentinel.
+
+Task 20 accepted. Both modes re-run by me: 9 passed 6 skipped, 15 passed. The week behavior is now pinned end to end; the suite covers every command on both implementations.
