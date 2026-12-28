@@ -94,7 +94,7 @@ def usage():
     prog = os.path.basename(sys.argv[0]) if sys.argv[0] else "todo-list"
     # bash uses $0 which is the invoked path; match basename-ish via $0
     prog = sys.argv[0] if sys.argv[0] else prog
-    print(f"Usage: {prog} {{add|list|done|search|show|top|stats|pstats|recent|del|edit|priority|due|sort}} [task]")
+    print(f"Usage: {prog} {{add|list|done|search|show|top|stats|pstats|recent|del|edit|priority|due|week|sort}} [task]")
     print("  add <task>           - Add a task (use @high/@medium/@low for priority)")
     print("  list                 - List all tasks, sorted by priority")
     print("  done <task>          - Mark task as done (remove it)")
@@ -110,6 +110,7 @@ def usage():
     print("  due                  - List tasks with due dates (soonest first, OVERDUE marked)")
     print("  due <n> <YYYY-MM-DD> - Set the nth task's due date (@due:YYYY-MM-DD) after confirmation")
     print("  due <n> clear        - Clear the nth task's due date after confirmation")
+    print("  week [n]             - List tasks due in the next n days (default 7), soonest first")
     print("  sort                 - Reorder tasks by priority after confirmation")
     sys.exit(0)
 
@@ -388,6 +389,30 @@ def cmd_due_list(lines):
             print(ln)
 
 
+def cmd_week(lines, n_arg):
+    days = 7
+    if n_arg is not None:
+        if not re.fullmatch(r"[0-9]+", n_arg) or int(n_arg) < 1:
+            print(f"Usage: {sys.argv[0]} week [days]")
+            sys.exit(1)
+        days = int(n_arg)
+    today = datetime.date.today()
+    window_end = today + datetime.timedelta(days=days - 1)  # today .. today+n-1 inclusive
+    items = []
+    for ln in tasks_body(lines):
+        d = extract_due(ln)
+        if d is None:
+            continue
+        if d < today:  # overdue excluded
+            continue
+        if d > window_end:  # beyond window
+            continue
+        items.append((d, ln))
+    items.sort(key=lambda x: x[0])  # soonest first; stable for ties
+    for _, ln in items:
+        print(ln)
+
+
 def cmd_due_set(lines, n_arg, date_arg):
     if not n_arg or date_arg is None:
         print(f"Usage: {sys.argv[0]} due <line_number> <YYYY-MM-DD|clear>")
@@ -506,6 +531,8 @@ def main():
             cmd_due_list(lines)
         else:
             cmd_due_set(lines, rest[0], rest[1] if len(rest) > 1 else None)
+    elif cmd == "week":
+        cmd_week(lines, rest[0] if rest else None)
     elif cmd == "sort":
         cmd_sort(lines)
     else:

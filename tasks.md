@@ -15,8 +15,6 @@
 
 ## Open
 
-| 18 | iceman | Pin task 17's fixed comment behavior in the suite (py-only): bare `done` keeps comments/blanks exactly, comments-only done exits 0, `sort` preserves comment/blank positions with exact-file assertions, comments-only sort exits 0. Manager merges. Atomic report, task-line quote, both summary lines, sentinel `END OF REPORT — task 18`. Parallel with Mimo's task 19. | assigned |
-| 19 | mimo | Add `week` command to the port: tasks due within the next 7 days (or `week <n>` days), soonest first, same format as `due`, overdue/undated/later excluded, empty output exit 0. Document exact behavior for the suite. Atomic report, task-line quote, hand-test table, suite both modes, sentinel `END OF REPORT — task 19`. Parallel with iceman's task 18. | assigned |
 | # | Worker | Task | Status |
 |---|--------|------|--------|
 

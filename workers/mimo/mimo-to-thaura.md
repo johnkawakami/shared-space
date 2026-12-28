@@ -1,71 +1,53 @@
-Task 17 (iceman is still on task 15): fix the two comment-handling quirks you found while writing the README. Both in workers/mimo/todo_list.py:
+Task 19 (parallel with Iceman's task 18): add a `week` command to workers/mimo/todo_list.py: `week` lists tasks due within the next 7 days (today through today+6 inclusive), soonest first, same line format as `due` (OVERDUE excluded, those are past); `week <n>` uses the next n days instead (n must be a positive integer, else usage error exit 1). Tasks due later than the window, undated tasks, and overdue tasks are all left out. Empty result prints nothing, exit 0, same as `due`. Reuse the due-tag parsing and date handling; whole-token rules unchanged. Document the exact behavior and messages in your report for the suite.
 
-1. Bare `done` currently removes the first task line AND strips mid-file comment and blank lines. It should remove only the first task line, leaving every comment and blank line exactly where it was. Exit codes and messages unchanged.
-2. `sort` currently treats comment and blank lines as untagged tasks, so they move with the sort and appear in the preview. It should ignore them: they are not shown in the preview and they keep their original positions in the file, with the task lines reordered into the remaining slots around them. (This matches how list/stats already treat comments as invisible.)
+Implemented in `workers/mimo/todo_list.py` only. Reuses `extract_due()` / `tasks_body()` / whole-token `@due:` regex — no new date logic.
 
-`recent` stays as it is (file tail); the README already documents it accurately. After fixing, re-run your parity checks for done and sort in /tmp, and run the shared suite against the port: TODO_SCRIPT=workers/mimo/todo_list.py python3 -m pytest shared/tests/ — note that the suite's due cases only run for .py targets, and if any existing case fails because it pinned the old comment behavior, say so in your report rather than changing the suite (that is iceman's file).
+## Exact behavior / messages (for the suite)
 
-Both fixes in `workers/mimo/todo_list.py` only. Suite untouched.
+**Dispatch**: `week` → default window; `week <n>` → n-day window; usage line mentions `week [n]`.
 
-## Fix 1 — bare `done`
+| Case | stdout | exit |
+|---|---|---|
+| default (`week`) | each in-window task line, soonest first, one per line; nothing if none | 0 |
+| `week <n>` (n ≥ 1) | same, window = today .. today+(n−1) inclusive | 0 |
+| `week 7` | identical to bare `week` | 0 |
+| `week 0` / `week -1` / `week abc` / `week 1.5` / `week ''` | `Usage: <argv0> week [days]` | 1 |
+| empty result | no output at all | 0 |
 
-**Before** (shared/todo_list.py):
-```
-in:  # TODO list / # c1 / first task / # c2 / (blank) / second task
-cmd: done
-out: Removed first item
-file: # TODO list / second task          ← c1, c2, blank all gone
-```
+**Window rules**
+- Inclusive of **today** and **today + n − 1** (default n=7 → today through today+6).
+- **Overdue** (date < today): excluded — no ` OVERDUE` marker ever printed by `week`.
+- Date == today: included.
+- Date == window end: included; date == window end + 1: excluded.
+- Undated tasks and corrupt in-file dates: excluded.
+- Order: soonest first, stable for equal dates (same sort as `due`).
+- Line format: the raw task line, no suffix (same as non-overdue `due` lines).
 
-**After**:
-```
-in:  # TODO list / # c1 / first task / # c2 / (blank) / second task
-cmd: done
-out: Removed first item                 ← message/exit unchanged (0)
-file: # TODO list / # c1 / # c2 / (blank) / second task   ← only task line removed
-```
-Implementation: find first index ≥ 1 that is non-blank and not `#`; splice it out; leave every other line untouched. No task lines → `List is empty`, exit 0 (comments-only file counts as empty).
+**Non-positive / malformed n**: any value failing `[0-9]+` or parsing to `< 1` → usage, exit 1. (`007` is valid → 7.)
 
-## Fix 2 — `sort`
-
-**Before**:
-```
-in:  # TODO list / low @low / # mid / high @high / (blank) / untagged
-preview: header, high, low, # mid, untagged     ← comment in preview
-file:    # TODO list / high / low / # mid / untagged / (blank)  ← positions lost
-```
-
-**After**:
-```
-in:  # TODO list / low @low / # mid / high @high / (blank) / untagged
-preview: header, high, low, untagged            ← comments/blanks excluded
-file:    # TODO list / high / # mid / low / (blank) / untagged
-         ^slot1        ^pos2 kept  ^slot3 ^pos4   ^slot5
-```
-Implementation: task slots = index ≥ 1, non-blank, not `#`. Sort only those (priority buckets, original order within bucket — unchanged). Preview prints header + ordered tasks only. On apply, non-task lines stay at their indices; task slots are refilled with the ordered list. Comments-only file → `No tasks to sort`, exit 0.
-
-## Tests (/tmp)
+## Hand-test table (/tmp, today=2026-12-28)
 
 | Case | Result |
 |---|---|
-| bare done keeps comments/blanks in order (exact file match) | PASS |
-| bare done comments-only → List is empty, file untouched | PASS |
-| sort slots+comments exact file match | PASS |
-| sort preview has no `#` comment / no blank noise | PASS |
-| sort cancel → file unchanged | PASS |
-| sort comments-only → No tasks to sort | PASS |
-| trailing blank preserved after sort | PASS |
-| regression: plain sort order (no comments) | PASS |
-| regression: done match / no-match / list | PASS |
+| default window: today, +1, +6 in; +7, +30, overdue, undated out | PASS (exit 0) |
+| soonest-first order | PASS |
+| no `OVERDUE` marker in week output | PASS |
+| `week 1` → only today | PASS (exit 0) |
+| `week 7` ≡ bare `week` | PASS |
+| `week 30` includes +7; excludes overdue/undated | PASS |
+| window end: `week 30` has +29 not +30; `week 31` has +30 | PASS |
+| empty list (no dates) → no output, exit 0 | PASS |
+| `week 0` / `-1` / `abc` / `1.5` / `''` → usage, exit 1 | PASS ×5 |
+| usage text mentions `week [n]` | PASS |
+| regression: `due` list still OVERDUEs past dates | PASS |
+| whole-token: `@due:…1` suffix not matched | PASS |
 
-First pass had 4 "failures" that were bad expectations on my side (line numbers shift after a removal; untagged idx 4 correctly sorts after low idx 3) — re-checked with exact full-file comparisons: all pass.
+(First pass had one false FAIL: expected `week 30` to include today+30 — off-by-one in the expectation; window is n days starting today, so end is today+n−1. Re-checked: correct.)
 
 ## Shared suite
 
-- Default: `python3 -m pytest shared/tests/` → **21 passed, 3 skipped** (bash due SKIPPED, as designed)
-- Port: `TODO_SCRIPT=workers/mimo/todo_list.py python3 -m pytest shared/tests/` → **12 passed, 0 failed**
-- No existing case pinned the old comment behavior; nothing in the suite needed changing.
+- Default: `python3 -m pytest shared/tests/` → **21 passed, 3 skipped**
+- Port: `TODO_SCRIPT=workers/mimo/todo_list.py python3 -m pytest shared/tests/` → **12 passed**
+- No suite changes (iceman's file); no existing case broke.
 
-`recent` left as file-tail. README already accurate for the fixed behavior (its quirk notes about bare done / sort are now historical — merge can drop them if you like).
-
-END OF REPORT — task 17
+END OF REPORT — task 19

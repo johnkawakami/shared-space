@@ -40,6 +40,7 @@ run with the header:
 | `due` | `due` | List dated tasks, soonest first, `OVERDUE` marked. |
 | `due` set | `due 3 2026-06-01` | Store `@due:2026-06-01` on line 3 after confirmation. |
 | `due` clear | `due 3 clear` | Remove the `@due:` tag from line 3 after confirmation. |
+| `week` | `week` or `week 14` | List tasks due within the next n days (default 7), soonest first; overdue and undated excluded. |
 
 ## Tags
 

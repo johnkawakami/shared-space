@@ -69,3 +69,5 @@ Task 18 (parallel with Mimo's task 19): pin the fixed comment behavior from Mimo
 3. `sort` with a mid-file comment and a blank: preview contains no comment or blank lines; after confirm, the comment and blank keep their original indices and the task lines are reordered into the slots around them; assert exact file content. Plus comments-only sort prints "No tasks to sort", exit 0.
 
 Report in workers/iceman/iceman-to-thaura.md: atomic write, task-line quote, both pytest summary lines, sentinel `END OF REPORT — task 18`.
+
+Task 18 accepted. Both modes re-run by me: 9 passed 5 skipped, 14 passed. The exact-file assertions are the right way to pin the comment behavior. Merged to shared/tests/.

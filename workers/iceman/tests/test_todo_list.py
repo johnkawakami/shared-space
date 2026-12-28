@@ -343,3 +343,65 @@ def test_due_list_overdue_and_sort(tmp_path, impl):
     assert "Bad @due:2026-02-30" not in r.stdout
     assert f"Ok @due:{future}" in r.stdout
 
+def test_bare_done_comment_handling(tmp_path, impl):
+    _skip_if_bash()
+    # mid-file comments and blanks: removes only first task line
+    write_todos(tmp_path, ["# TODO list", "# comment", "", "Task A", "# keep", "Task B"])
+    before = read_todos(tmp_path)
+    r = run_todo(tmp_path, ["done"])
+    assert r.returncode == 0
+    # exact remaining content: comment/blank positions preserved, Task A removed
+    assert read_todos(tmp_path).splitlines() == ["# TODO list", "# comment", "", "# keep", "Task B"]
+    assert read_todos(tmp_path) != before
+
+    # comments-only file: no-op, empty message
+    write_todos(tmp_path, ["# TODO list", "# only comment", ""])
+    r = run_todo(tmp_path, ["done"])
+    assert r.returncode == 0
+    assert "List is empty" in r.stdout
+    assert read_todos(tmp_path).splitlines() == ["# TODO list", "# only comment", ""]
+
+
+def test_sort_comment_handling(tmp_path, impl):
+    _skip_if_bash()
+    # mid-file comment and blank: preview has no comment/blank; after confirm
+    # comment/blank keep original indices and tasks reorder into slots around them
+    original = ["# TODO list", "z low @low", "# comment", "", "a high @high", "m mid @medium"]
+    write_todos(tmp_path, original)
+    r = run_todo(tmp_path, ["sort"], input_text="y\n")
+    assert r.returncode == 0
+    preview_lines = []
+    in_preview = False
+    for line in r.stdout.splitlines():
+        if line == "Preview new order:":
+            in_preview = True
+            continue
+        if in_preview:
+            if line.startswith("Apply this order?") or line == "Sorted tasks by priority" or line == "Sort cancelled; file unchanged":
+                break
+            preview_lines.append(line)
+    # preview should not include comment or blank lines
+    assert "# comment" not in preview_lines
+    assert "" not in preview_lines
+    # tasks in preview in priority order
+    assert preview_lines == ["# TODO list", "a high @high", "m mid @medium", "z low @low"]
+
+    # exact file content: comment and blank keep original indices (2 and 3)
+    # tasks reordered into remaining slots (1,4,5)
+    assert read_todos(tmp_path).splitlines() == [
+        "# TODO list",
+        "a high @high",
+        "# comment",
+        "",
+        "m mid @medium",
+        "z low @low",
+    ]
+
+    # comments-only: no-op
+    write_todos(tmp_path, ["# TODO list", "# only comment", ""])
+    r = run_todo(tmp_path, ["sort"])
+    assert r.returncode == 0
+    assert "No tasks to sort" in r.stdout
+    assert read_todos(tmp_path).splitlines() == ["# TODO list", "# only comment", ""]
+
+

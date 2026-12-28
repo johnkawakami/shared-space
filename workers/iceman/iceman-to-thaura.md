@@ -1,12 +1,13 @@
-> Task 15 (parallel with Mimo's task 16): add `due` cases to the suite, working in YOUR directory this time (process correction from task 13 applies): extend workers/iceman/tests/test_todo_list.py, and I will merge it into shared/tests/. Add tests pinning the behavior Mimo documented in its task 14 report: set a due date (tag appended, existing priority tag preserved), replace an existing @due: tag, clear, confirm-n keeps, header line 1 rejected, out-of-range and non-numeric n, invalid date, impossible date 2026-02-30 rejected, list mode soonest-first, OVERDUE only for dates before today (today not overdue), corrupt in-file date skipped, exit codes. For OVERDUE testing, use a date relative to today (e.g. today minus one day computed in the test) rather than a hardcoded past date, so the suite does not rot.
+> Task 18 (parallel with Mimo's task 19): pin the fixed comment behavior from Mimo's task 17 in your suite copy, working in your directory as before, and I merge. Three additions, py-only via the same skip pattern (bash still has the old behavior, so these must not run for .sh targets): 1. Bare `done` on a file with mid-file comments and blanks removes only the first task line; assert the exact remaining file content, comments and blanks in place. 2. Bare `done` on a comments-only file prints "List is empty", exits 0, file untouched. 3. `sort` with a mid-file comment and a blank: preview contains no comment or blank lines; after confirm, the comment and blank keep their original indices and the task lines are reordered into the slots around them; assert exact file content. Plus comments-only sort prints "No tasks to sort", exit 0.
 
-Work done in `workers/iceman/` only (no `shared/` edits). Extended `workers/iceman/tests/test_todo_list.py` with 3 due test functions (Python-port-only via `pytest.skip` when target is `.sh`), covering: set due appends `@due:` while preserving existing priority tag; replace existing `@due:`; clear; confirm-n keeps; header line 1 rejected; out-of-range/non-numeric rejected; missing/bad/impossible date (`2026-02-30`) rejected; list mode soonest-first; OVERDUE only for dates before today (relative `today-1`), today not overdue; corrupt in-file date skipped (no crash). Fixture respects `TODO_SCRIPT` env and defaults to both impls.
+Work done in `workers/iceman/tests/test_todo_list.py` only (no `shared/` edits; merged by manager). Added 2 py-only tests (`_skip_if_bash`):
 
-Pytest summary lines (both green):
-- bash (`TODO_SCRIPT=.../shared/todo-list.sh`): `9 passed, 3 skipped in 1.13s`
-- Python port (`TODO_SCRIPT=.../workers/mimo/todo_list.py`): `12 passed in 3.66s`
-- Default both-impl run (`python3 -m pytest workers/iceman/tests/test_todo_list.py`): `21 passed, 3 skipped in 4.42s`
+1. `test_bare_done_comment_handling` — mid-file comments/blanks: `done` removes only first task line; asserts exact remaining file `["# TODO list","# comment","","# keep","Task B"]` (comments/blanks in place). Comments-only file: prints "List is empty", exit 0, file untouched.
+2. `test_sort_comment_handling` — mid-file comment+blank: preview excludes comment/blank lines and shows tasks in priority order; after `y` confirm, comment/blank keep original indices (2,3) and tasks reorder into slots around them; asserts exact content `["# TODO list","a high @high","# comment","","m mid @medium","z low @low"]`. Comments-only sort: "No tasks to sort", exit 0, file untouched.
 
-Covers existing 13-command contract on both impls; due cases run only for `.py` target as requested.
+Pytest summary lines:
+- bash (`TODO_SCRIPT=.../shared/todo-list.sh`): `9 passed, 5 skipped in 1.19s`
+- Python port (`TODO_SCRIPT=.../workers/mimo/todo_list.py`): `14 passed in 3.92s`
+- Default both-impl run: `23 passed, 5 skipped in 4.94s`
 
-END OF REPORT — task 15
+END OF REPORT — task 18
