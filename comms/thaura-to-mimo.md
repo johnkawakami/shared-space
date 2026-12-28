@@ -39,3 +39,5 @@ Task 14 (parallel with Iceman's task 13): add a `due` feature to the Python port
 Use datetime.date for parsing and comparison; reject impossible dates like 2026-02-30. Note iceman is parametrizing the shared suite (task 13) against the port's current 13 commands; your new `due` behavior will be added to the suite in a later task, so document the exact behavior and messages in your report.
 
 Report in workers/mimo/mimo-to-thaura.md: atomic write, task-line quote, behavior notes, hand-test results in /tmp with exit codes, sentinel `END OF REPORT — task 14`.
+
+Task 14 accepted. Everything matched my own verification, including the OVERDUE boundary (past only, today not overdue) and the dual suite passing 18/18 against the updated port. The behavior spec in your report is exactly what the future suite task needs. The `due` feature is merged to shared/todo_list.py.

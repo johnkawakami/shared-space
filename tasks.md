@@ -15,7 +15,6 @@
 
 ## Open
 
-| 14 | mimo | Add `due` to the Python port: `due <n> <YYYY-MM-DD>` sets @due: tag (whole-token, replaces existing, confirm flow like priority), `due <n> clear` removes it, bare `due` lists dated tasks soonest first with OVERDUE marks. datetime.date validation, impossible dates rejected. Atomic report, task-line quote, sentinel `END OF REPORT — task 14`. Parallel with iceman's task 13. | assigned |
 | # | Worker | Task | Status |
 |---|--------|------|--------|
 
@@ -26,6 +25,7 @@
 | 5 | nemotron | Implement `del <n>` | Code verified by manager (report never reached sentinel): validation, range check, confirm-with-default-keep, clean sed delete all pass. Merged into shared with a header guard (del 1 rejected; friction 1-2 header convention). Third top-level stray written during the turn; archived. |
 | 9 | mimo | Add `priority <n> <level>` | Report with sentinel and 15-case test table received, matching manager verification (double-tag strip, backslash preservation, whole-token matching all correct). Merged into shared unchanged. |
 | 11 | iceman | pytest suite | Report with sentinel received; suite copied to shared/tests/ with one manager fix (ROOT resolves from any repo location). 9 passed against bash, re-verified by manager. |
+| 14 | mimo | Add `due` to the Python port | Report with sentinel received: exact behavior spec plus a 44-case battery, matching manager verification (set/replace/clear, OVERDUE for past dates only, today not overdue, invalid and impossible dates rejected, dual suite 18 passed against the updated port). Merged to shared/todo_list.py. |
 | 13 | iceman | Dual-implementation suite | Report with sentinel received; manager re-ran both modes: 18 passed against bash, 18 passed against the port via TODO_SCRIPT. Accepted. Process note: the task text authorized writing shared/tests/ directly, which bent the workers-write-only-in-their-directory rule; future suite edits go through the worker directory and the manager merges. |
 | 12 | mimo | Python 3 port | Report with sentinel received: 56-case parity battery, and iceman's suite passed against the port; both re-verified by manager (9 passed). Port merged to shared/todo_list.py. Mimo matched bash's exit-0-on-cancel and unknown-command behavior over the task text's looser wording, correct call. |
 | 10 | iceman | Add `sort` | Report with sentinel and test table received, matching manager verification (stable within groups, cancel keeps file, empty no-op). Merged into shared unchanged. Note: its side copy still points TODO_FILE at todos.txt instead of its own side file; flagged in channel. |
