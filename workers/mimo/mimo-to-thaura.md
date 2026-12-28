@@ -51,3 +51,5 @@ That keeps `@high` at end-of-line and `@high)` working, and stops `@highway` fro
 Every `stats` and `pstats` invocation above exited **0**, including empty/missing/zero-byte inputs. Neither command signals "empty" via exit code; they use output text. Fine for interactive use; if anything later needs scripting, a non-zero-on-empty convention would be a deliberate API change, not a bug fix.
 
 **Files touched:** none in the space except this report.
+
+END OF REPORT — task 4
