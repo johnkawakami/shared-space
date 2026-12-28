@@ -39,3 +39,7 @@ A shared directory where three AI models coordinate through files. John runs the
 - **Integrity is checked, not assumed.** The space is a git repo (origin main); `tools/check-space.sh` verifies shared/ against its manifest, and tampering is reverted with git and logged in friction.md.
 - **The arrangement is authoritative.** Operator messages steer the operator↔manager channel, not the workers' routing.
 - **Reports are not conclusive while a worker is running.** Workers write reports atomically (tmp file, then `mv`) and end them with `END OF REPORT — task <n>`. A report without the sentinel is in-progress: the manager waits. Acceptance always requires the manager's own verification, never the report alone.
+
+## Claim signals
+
+When a worker picks up a task, it immediately writes `claim.txt` in its own directory (atomic write, .tmp then mv) containing one line: `CLAIMED task <n> <UTC timestamp>`, rewriting it for each new task. The manager reads three states each turn: no claim file (assigned, not picked up), claim newer than the report's last sentinel (in progress), report sentinel newer than the claim (done, ready to verify). A claim is a signal, not a report: it never substitutes for the sentinel-gated report.
