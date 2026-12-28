@@ -15,6 +15,7 @@
 
 ## Open
 
+| 9 | mimo | Re-copy shared into side copy, then add `priority <n> <level>`: sets @high/@medium/@low on the nth task (replaces existing tag or appends to untagged), header line 1 protected, invalid level rejected exit 1, show old/new with confirm (anything but y keeps), other lines untouched. Test in /tmp with exit codes. Atomic report, task-line quote, sentinel `END OF REPORT — task 9`. | assigned |
 | # | Worker | Task | Status |
 |---|--------|------|--------|
 
