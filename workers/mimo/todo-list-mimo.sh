@@ -242,7 +242,11 @@ case "$1" in
                 ;;
         esac
         OLD_LINE=$(sed -n "${n}p" "$TODO_FILE")
-        stripped=$(printf '%s\n' "$OLD_LINE" | sed -E 's/ @(high|medium|low)([[:space:]]|$)/\2/g' | sed -E 's/[[:space:]]+$//')
+        stripped="$OLD_LINE"
+        for t in high medium low; do
+            stripped=$(printf '%s\n' "$stripped" | sed -E "s/ @${t}([^[:alnum:]]|\$)/\1/g; s/^@${t}([^[:alnum:]]|\$)/\1/")
+        done
+        stripped=$(printf '%s\n' "$stripped" | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//')
         if [ -z "$stripped" ]; then
             new_line="@$level"
         else

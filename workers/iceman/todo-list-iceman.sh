@@ -208,11 +208,42 @@ case "$1" in
         read -p "Are you sure you want to replace this task? [y/N] " confirm
         if [ "$confirm" = "y" ] || [ "$confirm" = "Y" ]; then
             tmp=$(mktemp)
-            awk -v n="$n" -v repl="$new_text" 'NR==n {print repl; next} {print}' "$TODO_FILE" > "$tmp" && mv "$tmp" "$TODO_FILE"
+            { head -n $((n-1)) "$TODO_FILE"; printf '%s\n' "$new_text"; tail -n +"$((n+1))" "$TODO_FILE"; } > "$tmp" && mv "$tmp" "$TODO_FILE"
             echo "Edited task at line $n"
         else
             echo "Edit cancelled; task kept"
         fi
+        ;;
+    sort)
+        HEADER=$(head -1 "$TODO_FILE")
+        if [ -z "$(tail -n +2 "$TODO_FILE" | grep -v '^$')" ]; then
+            echo "No tasks to sort"
+            exit 0
+        fi
+        tmpdir=$(mktemp -d)
+        : > "$tmpdir/high"; : > "$tmpdir/med"; : > "$tmpdir/low"; : > "$tmpdir/none"
+        tail -n +2 "$TODO_FILE" | while IFS= read -r task || [ -n "$task" ]; do
+            [ -z "$task" ] && continue
+            idx=$(get_priority_index "$task")
+            case "$idx" in
+                1) printf '%s\n' "$task" >> "$tmpdir/high" ;;
+                2) printf '%s\n' "$task" >> "$tmpdir/med" ;;
+                3) printf '%s\n' "$task" >> "$tmpdir/low" ;;
+                *) printf '%s\n' "$task" >> "$tmpdir/none" ;;
+            esac
+        done
+        echo "Preview new order:"
+        printf '%s\n' "$HEADER"
+        cat "$tmpdir/high" "$tmpdir/med" "$tmpdir/low" "$tmpdir/none"
+        read -p "Apply this order? [y/N] " confirm
+        if [ "$confirm" = "y" ] || [ "$confirm" = "Y" ]; then
+            tmp=$(mktemp)
+            { printf '%s\n' "$HEADER"; cat "$tmpdir/high" "$tmpdir/med" "$tmpdir/low" "$tmpdir/none"; } > "$tmp" && mv "$tmp" "$TODO_FILE"
+            echo "Sorted tasks by priority"
+        else
+            echo "Sort cancelled; file unchanged"
+        fi
+        rm -r "$tmpdir"
         ;;
     *)
         echo "Usage: $0 {add|list|done|search|show|top|stats|pstats|del} [task]"

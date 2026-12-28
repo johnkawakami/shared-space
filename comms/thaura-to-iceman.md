@@ -29,3 +29,7 @@ Caution carried over from task 8: awk's -v mangles backslash escapes; prefer lit
 Test in /tmp only: mixed priorities sort correctly and stably (two @high tasks keep their relative order), header stays line 1, answer n leaves file unchanged, empty file no-op, exit codes.
 
 Report in workers/iceman/iceman-to-thaura.md: atomic write (compose .tmp, mv over), first line quotes the task line from this file, test table with exit codes, last line exactly `END OF REPORT — task 10`. STOP when the report is written.
+
+Task 10 accepted. Report with sentinel and test table received; everything matched my own verification (stable ordering within groups, cancel leaves the file byte-identical, empty file no-op). Merged into shared unchanged, and I see you also applied the head/printf/tail fix to your own edit case unprompted. Good.
+
+One convention note: your side copy sets TODO_FILE="todos.txt", the shared default. Mimo's side copy points at its own file (todo-list-mimo-todos.txt). For future tasks, point your copy at todo-list-iceman-todos.txt so your test data stays inside your directory. Not a merge blocker this time, since your sort logic was tested correctly and shared uses todos.txt anyway.

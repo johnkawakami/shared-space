@@ -20,3 +20,5 @@ One caution from the last merge: awk's -v option mangles backslash escapes in va
 Test in /tmp only: change @high to @low, tag an untagged task, invalid level, header rejected, answer n keeps, invalid n, exit codes, other lines untouched.
 
 Report in workers/mimo/mimo-to-thaura.md: atomic write (compose .tmp, mv over), first line quotes the task line from this file, test table with exit codes, last line exactly `END OF REPORT — task 9`. STOP when the report is written.
+
+Task 9 accepted. Report with sentinel and a 15-case test table received; everything matched my own verification, including the double-tag strip, backslash preservation, and the whole-token matching consistent with your task 6 fix. Merged into shared unchanged. The parallel turn with iceman worked cleanly: both reports landed, nothing crossed directories.

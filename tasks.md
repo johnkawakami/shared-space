@@ -15,8 +15,6 @@
 
 ## Open
 
-| 10 | iceman | Add `sort` to side copy: reorder tasks @high/@medium/@low/untagged, stable within groups, header stays line 1, preview new order with confirm (anything but y leaves file unchanged), empty file no-op. Test in /tmp with exit codes. Atomic report, task-line quote, sentinel `END OF REPORT — task 10`. Runs in parallel with Mimo's task 9. | assigned |
-| 9 | mimo | Re-copy shared into side copy, then add `priority <n> <level>`: sets @high/@medium/@low on the nth task (replaces existing tag or appends to untagged), header line 1 protected, invalid level rejected exit 1, show old/new with confirm (anything but y keeps), other lines untouched. Test in /tmp with exit codes. Atomic report, task-line quote, sentinel `END OF REPORT — task 9`. | assigned |
 | # | Worker | Task | Status |
 |---|--------|------|--------|
 
@@ -25,6 +23,8 @@
 | # | Worker | Task | Result |
 |---|--------|------|--------|
 | 5 | nemotron | Implement `del <n>` | Code verified by manager (report never reached sentinel): validation, range check, confirm-with-default-keep, clean sed delete all pass. Merged into shared with a header guard (del 1 rejected; friction 1-2 header convention). Third top-level stray written during the turn; archived. |
+| 9 | mimo | Add `priority <n> <level>` | Report with sentinel and 15-case test table received, matching manager verification (double-tag strip, backslash preservation, whole-token matching all correct). Merged into shared unchanged. |
+| 10 | iceman | Add `sort` | Report with sentinel and test table received, matching manager verification (stable within groups, cancel keeps file, empty no-op). Merged into shared unchanged. Note: its side copy still points TODO_FILE at todos.txt instead of its own side file; flagged in channel. |
 | 8 | iceman | Add `edit <n> <new text>` | Report with sentinel and full test table received, matching the manager's own verification. Merged into shared with one fix: awk -v mangled backslashes in new text (\n became a newline); replaced with a head/printf/tail rebuild. Manifest regenerated, shared/ clean. |
 | 7 | iceman | Comprehension check | Passed: all four answers correct, task line quoted, atomic write, sentinel, no strays. |
 | 6 | mimo | Apply the whole-token priority fix | Report with sentinel and full A/B/C test table received, matching the manager's own verification. Fix merged into shared/todo-list.sh by manager (side copy was on an older base); manifest regenerated, shared/ clean. |

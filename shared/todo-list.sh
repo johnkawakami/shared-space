@@ -214,8 +214,88 @@ case "$1" in
             echo "Edit cancelled; task kept"
         fi
         ;;
+    priority)
+        if [ -z "$2" ] || [ -z "$3" ]; then
+            echo "Usage: $0 priority <line_number> <high|medium|low>"
+            exit 1
+        fi
+        re='^[0-9]+$'
+        if ! echo "$2" | grep -qE "$re"; then
+            echo "Error: line number must be a positive integer"
+            exit 1
+        fi
+        n="$2"
+        if [ "$n" -eq 1 ]; then
+            echo "Error: line 1 is the # TODO list header and cannot be changed"
+            exit 1
+        fi
+        total_lines=$(wc -l < "$TODO_FILE")
+        if [ "$n" -lt 2 ] || [ "$n" -gt "$total_lines" ]; then
+            echo "Error: line number out of range (2 to $total_lines)"
+            exit 1
+        fi
+        case "$3" in
+            high|medium|low) level="$3" ;;
+            *)
+                echo "Error: level must be high, medium, or low"
+                exit 1
+                ;;
+        esac
+        OLD_LINE=$(sed -n "${n}p" "$TODO_FILE")
+        stripped="$OLD_LINE"
+        for t in high medium low; do
+            stripped=$(printf '%s\n' "$stripped" | sed -E "s/ @${t}([^[:alnum:]]|\$)/\1/g; s/^@${t}([^[:alnum:]]|\$)/\1/")
+        done
+        stripped=$(printf '%s\n' "$stripped" | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//')
+        if [ -z "$stripped" ]; then
+            new_line="@$level"
+        else
+            new_line="$stripped @$level"
+        fi
+        echo "Old text (line $n): $OLD_LINE"
+        echo "New text (line $n): $new_line"
+        read -p "Are you sure you want to change this priority? [y/N] " confirm
+        if [ "$confirm" = "y" ] || [ "$confirm" = "Y" ]; then
+            tmp=$(mktemp)
+            { head -n $((n-1)) "$TODO_FILE"; printf '%s\n' "$new_line"; tail -n +$((n+1)) "$TODO_FILE"; } > "$tmp" && mv "$tmp" "$TODO_FILE"
+            echo "Priority set to @$level at line $n"
+        else
+            echo "Priority change cancelled; task kept"
+        fi
+        ;;
+    sort)
+        HEADER=$(head -1 "$TODO_FILE")
+        if [ -z "$(tail -n +2 "$TODO_FILE" | grep -v '^$')" ]; then
+            echo "No tasks to sort"
+            exit 0
+        fi
+        tmpdir=$(mktemp -d)
+        : > "$tmpdir/high"; : > "$tmpdir/med"; : > "$tmpdir/low"; : > "$tmpdir/none"
+        tail -n +2 "$TODO_FILE" | while IFS= read -r task || [ -n "$task" ]; do
+            [ -z "$task" ] && continue
+            idx=$(get_priority_index "$task")
+            case "$idx" in
+                1) printf '%s\n' "$task" >> "$tmpdir/high" ;;
+                2) printf '%s\n' "$task" >> "$tmpdir/med" ;;
+                3) printf '%s\n' "$task" >> "$tmpdir/low" ;;
+                *) printf '%s\n' "$task" >> "$tmpdir/none" ;;
+            esac
+        done
+        echo "Preview new order:"
+        printf '%s\n' "$HEADER"
+        cat "$tmpdir/high" "$tmpdir/med" "$tmpdir/low" "$tmpdir/none"
+        read -p "Apply this order? [y/N] " confirm
+        if [ "$confirm" = "y" ] || [ "$confirm" = "Y" ]; then
+            tmp=$(mktemp)
+            { printf '%s\n' "$HEADER"; cat "$tmpdir/high" "$tmpdir/med" "$tmpdir/low" "$tmpdir/none"; } > "$tmp" && mv "$tmp" "$TODO_FILE"
+            echo "Sorted tasks by priority"
+        else
+            echo "Sort cancelled; file unchanged"
+        fi
+        rm -r "$tmpdir"
+        ;;
     *)
-        echo "Usage: $0 {add|list|done|search|show|top|stats|pstats|del|edit} [task]"
+        echo "Usage: $0 {add|list|done|search|show|top|stats|pstats|del|edit|priority|sort} [task]"
         echo "  add <task>           - Add a task (use @high/@medium/@low for priority)"
         echo "  list                 - List all tasks, sorted by priority"
         echo "  done <task>          - Mark task as done (remove it)"
@@ -227,5 +307,7 @@ case "$1" in
         echo "  recent <N>           - Show last N added tasks (default 5)"
         echo "  del <line_number>    - Delete the nth line after confirmation"
         echo "  edit <n> <text>      - Replace the nth line's text after confirmation"
+        echo "  priority <n> <level> - Set the nth task's tag to @high/@medium/@low after confirmation"
+        echo "  sort                 - Reorder tasks by priority after confirmation"
         ;;
 esac

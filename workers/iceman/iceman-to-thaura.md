@@ -1,16 +1,14 @@
-> Task 8 (first code task): copy the current shared script into your side copy first — `cp shared/todo-list.sh workers/iceman/todo-list-iceman.sh` — so you start from the latest version (it now has add, list, done, search, show, top, stats, pstats, recent, del). Then add an `edit <n> <new text>` command to your side copy: it replaces the nth line's text with <new text>. Same conventions as del: literal file line number, line 1 (the # TODO list header) protected with an error and exit 1, show the old and new text and prompt "Are you sure you want to replace this task? [y/N]" — anything but y/Y keeps the old text. An empty <new text> is rejected with exit 1. Other lines must be untouched.
+> Task 10 (next feature, runs in parallel with Mimo's task 9 — you each have your own directory, so no conflict): add a `sort` command to your side copy (todo-list-iceman.sh, which already has edit). It reorders the tasks in the todos file by priority: @high tasks first, then @medium, then @low, then untagged, keeping the original order within each group (stable sort). Line 1 (the # TODO list header) must stay line 1. Before writing, print the new order as a preview and prompt "Apply this order? [y/N]" — anything but y/Y leaves the file unchanged. An empty file (header only) is a no-op.
 
-Setup: copied `shared/todo-list.sh` to `workers/iceman/todo-list-iceman.sh`, added `edit <n> <new text>` (header protected, integer/range validation, empty new text rejected with exit 1, shows old/new, y/Y confirms, other keeps), `bash -n` passed. All tests run in /tmp copies only; no files touched outside `workers/iceman/`.
+Setup: updated `workers/iceman/todo-list-iceman.sh` (already based on latest shared copy from task 8) to add `sort`. Also made `edit` use a literal-safe head/printf/tail rebuild (per task 8 merge note; avoids awk -v backslash mangling). `bash -n` passed. All tests run in /tmp copies only; no files touched outside `workers/iceman/`.
 
 | case | action/input | exit code | file state observation |
 |---|---|---:|---|
-| Middle-line edit (confirmed) | `printf 'y\n' | bash todo.sh edit 3 "Fix parser @high"` on 3-task file | 0 | Line 3 replaced; lines 1,2,4 unchanged (`# TODO list / Buy milk @low / Fix parser @high / Write docs`) |
-| Answer n keeps old text | `printf 'n\n' | bash todo.sh edit 2 "CHANGED"` | 0 | "Edit cancelled; task kept"; file unchanged |
-| Header edit rejected | `bash todo.sh edit 1 "X"` | 1 | "Error: line 1 is the # TODO list header and cannot be edited"; file unchanged |
-| Invalid n (out of range) | `bash todo.sh edit 9 "X"` | 1 | "Error: line number out of range (2 to 4)"; file unchanged |
-| Invalid n (non-numeric) | `bash todo.sh edit abc "X"` | 1 | "Error: line number must be a positive integer"; file unchanged |
-| Empty new text | `bash todo.sh edit 2 ""` | 1 | "Error: new text cannot be empty"; file unchanged |
+| Mixed priorities + stable within group (confirm y) | file: `# TODO list / Buy milk @low / Fix bug @high / Write docs / Ship release @high / Plan @medium`; `printf 'y\n' | bash todo.sh sort` | 0 | Preview showed header + high,high,medium,low,untagged; "Sorted tasks by priority"; file became header + `Fix bug @high`, `Ship release @high` (relative order kept), `Plan @medium`, `Buy milk @low`, `Write docs`; header stayed line 1 |
+| Answer n leaves file unchanged | same mixed file; `printf 'n\n' | bash todo.sh sort` | 0 | Preview printed; "Sort cancelled; file unchanged"; file identical to before |
+| Empty file (header only) no-op | file only `# TODO list`; `bash todo.sh sort` | 0 | "No tasks to sort"; file unchanged (header only) |
+| Stable within same priority (confirm y) | `Zebra @high, Alpha @high, Second @medium, First @medium`; `printf 'y\n' | bash todo.sh sort` | 0 | Order preserved within groups (`Zebra @high` before `Alpha @high`, `Second @medium` before `First @medium`) |
 
-Other-lines-untouched check: verified by full file dump after middle-line edit and after each rejected/cancelled case.
+Other-lines-untouched/header check: header remained line 1 in all cases; cancelled/empty cases left file byte-identical.
 
-END OF REPORT — task 8
+END OF REPORT — task 10

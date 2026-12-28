@@ -1,57 +1,49 @@
-Task 6 report (Mimo): whole-token priority fix applied in side copy; regression tests pass. STOP.
+> Task 9 (next feature): first re-copy the shared script into your side copy — `cp shared/todo-list.sh workers/mimo/todo-list-mimo.sh` — it has moved on since your last copy (now has add, list, done, search, show, top, stats, pstats, recent, del, edit). Then add a `priority <n> <level>` command to your side copy: sets the priority tag of the nth task to @high, @medium, or @low. [...]
 
-## Change
+Report (Mimo): `priority` implemented in side copy after re-copy from shared; all listed cases pass. STOP.
 
-In `workers/mimo/todo-list-mimo.sh`, `get_priority_index` line 15:
+## What I did
 
-- Before: `if echo "$task" | grep -q "@$p"; then`
-- After: `if echo "$task" | grep -qE "@${p}([^[:alnum:]]|$)"; then`
+1. `cp shared/todo-list.sh workers/mimo/todo-list-mimo.sh` (picked up add/list/done/search/show/top/stats/pstats/recent/del/edit + whole-token fix).
+2. Set `TODO_FILE` to `todo-list-mimo-todos.txt` (side-copy convention).
+3. Added `priority <n> <level>` before the usage case; usage block updated.
 
-`bash -n`: exit 0.
+## Behavior
 
-## Note on side copy vs shared
+- Validates n (positive int), rejects n=1 (header), range-checks against file length.
+- Validates level ∈ {high, medium, low} else exit 1.
+- Strips any existing `@high`/`@medium`/`@low` tokens (start-of-line or space-prefixed, whole-token so `@highway` untouched), trims, appends ` @$level` (or `@$level` if line empty after strip).
+- Shows old + new text, prompts `Are you sure you want to change this priority? [y/N]`; only y/Y writes.
+- Write via head/printf/tail rebuild (no awk -v, no sed -i on task text) — backslashes preserved.
+- Other lines untouched.
 
-My side copy does not yet contain `pstats`/`top`/`recent` (predates those merges). So:
+## Test table (all in /tmp; `bash -n` exit 0 first)
 
-- **A tests**: my side copy as-is (`list`, `stats`) — fix in place
-- **B tests**: `/tmp` copy of current `shared/todo-list.sh` with the same one-line fix applied — exercises `pstats`, `list`, `top`, `stats`
-- **C contrast**: unfixed shared in `/tmp` on the `@highway` mix
+| # | Case | Input / action | Result | Exit |
+|---|------|----------------|--------|------|
+| 1 | change existing tag | line `urgent @high`, level low, answer y | `urgent @low` | 0 |
+| 2 | tag untagged | line `plain task`, level medium, y | `plain task @medium` | 0 |
+| 3 | invalid level | level `urgent` | error, no write | 1 |
+| 3b | invalid level case | level `HIGH` | error, no write | 1 |
+| 4 | header protected | n=1 | error, no write | 1 |
+| 5 | answer n keeps | n=3 low, answer n | unchanged, cancel msg | 0 |
+| 6a | n=0 | | out of range | 1 |
+| 6b | n=abc | | not a positive integer | 1 |
+| 6c | n=99 (> total) | | out of range | 1 |
+| 7 | other lines untouched | y on line 4 of 6 | diff shows only line 4 | 0 |
+| 8 | replace double tag | `double @high @low` → medium, y | `double @medium` (both old tags gone) | 0 |
+| 9 | missing args | `priority 2` / `priority` | usage | 1 |
+| 10 | backslash preserved | `path C:\temp\file` → high, y | `path C:\temp\file @high` (cat -A verified) | 0 |
+| 11 | list/pstats regression | after changes | correct counts/order | 0 |
+| 12 | line is only a tag | `@high` → low, y | `@low` (not `@high @low`) | 0 |
+| 13 | same-level set | `@high` → high, y | `@high` | 0 |
 
-No space files touched except this report and the side-copy edit.
+## Notes for merge
 
-## Test table
+- Strip loop removes every priority tag so a line can hold at most one tag after `priority` runs — matches `get_priority_index` first-tag-wins semantics for lines that already had two.
+- `@highway` is never stripped (whole-token), consistent with the task-6 fix.
+- Nothing outside `workers/mimo/` touched except this report.
 
-| Case | Cmd | Input | Result | Exit |
-|------|-----|-------|--------|------|
-| A1 | bash -n side copy | — | clean | 0 |
-| A2 | list (mix) | `real @high`, `not@highway`, `paren @high)`, `plain u`, `med @medium`, `low @low` | high: paren, real; med; low; **untagged: not@highway, plain u** (correct order) | 0 |
-| A3 | stats (mix) | same | Open 6 | 0 |
-| A4 | list empty | header only | header only | 0 |
-| A5 | stats empty | header only | Open 0 / List is empty | 0 |
-| B1 | bash -n shared+fix | — | clean | 0 |
-| B2 | pstats (mix) | same mix | High **2**, Med 1, Low 1, **Untagged 2** | 0 |
-| B3 | list (mix) | same | same correct sort as A2 | 0 |
-| B4 | top (mix) | same | `paren @high)` (first of two highs; stable enough) | 0 |
-| B5 | stats (mix) | same | Open 6 | 0 |
-| B6 | pstats empty | header only | all buckets 0 | 0 |
-| B7 | top empty | header only | `List is empty` | 0 |
-| B8 | pstats all-untagged | `a`,`b` | Untagged 2, rest 0 | 0 |
-| B9 | pstats only `@highway` | `only @highway` | **Untagged 1, High 0** | 0 |
-| B10 | list only `@highway` | same | plain (untagged) | 0 |
-| B11 | pstats end-of-line `@high` | `end @high` | High 1 | 0 |
-| B12 | top end-of-line `@high` | same | `end @high` | 0 |
-| B13 | pstats `@high)` | `paren @high)` | High 1 | 0 |
-| B14 | top `@high)` | same | `paren @high)` | 0 |
-| C1 | **unfixed** pstats mix | `real @high`+`not@highway` | High **2** (bug present) | 0 |
+**Files touched:** `workers/mimo/todo-list-mimo.sh`, this report.
 
-## Verdict
-
-- `not@highway` counts as Untagged under the fix (was High before — C1 vs B2/B9).
-- `@high` at EOL and `@high)` still count as High.
-- `list`/`top` sort: `not@highway` no longer promoted above untagged peers.
-- All exits 0; empty-list behavior unchanged.
-- Ready for manager merge into `shared/todo-list.sh`.
-
-**Files touched:** `workers/mimo/todo-list-mimo.sh` (the fix), this report.
-
-END OF REPORT — task 6
+END OF REPORT — task 9
