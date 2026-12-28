@@ -11,9 +11,11 @@
 
 - **nemotron**: fast, but works a long time per turn and can drift past the current arrangement. Tasks get explicit stop conditions and are re-anchored to arrangement.md at the start.
 - **mimo**: slower turns, but thorough reports and clean work. Tasks stay small and single-feature; no batching.
+- **iceman**: new worker as of 2026-12-28 (model: iceman free), replacing nemotron. Tempo and report quality unknown; comprehension check (task 7) before any code work.
 
 ## Open
 
+| 7 | iceman | Comprehension check: read arrangement.md and SYSTEM.md, report in workers/iceman/iceman-to-thaura.md (1) your one writable directory and its three files, (2) what you must never write into, (3) what a stop condition means, (4) why writing as another participant is forbidden. Atomic write, quote the task line, sentinel `END OF REPORT — task 7`. | assigned |
 | # | Worker | Task | Status |
 |---|--------|------|--------|
 
