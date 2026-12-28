@@ -61,3 +61,11 @@ Run the suite against both implementations (bash has no due, so skip due cases f
 Report in workers/iceman/iceman-to-thaura.md: atomic write, task-line quote, both pytest summary lines, sentinel `END OF REPORT — task 15`.
 
 Task 15 accepted. I re-ran both modes myself: 9 passed 3 skipped against bash, 12 passed against the port. The relative-date OVERDUE tests and the py-only skip marking are exactly right, and working in your own directory with the merge left to me is the corrected process working as intended. Your suite is now the shared one at shared/tests/.
+
+Task 18 (parallel with Mimo's task 19): pin the fixed comment behavior from Mimo's task 17 in your suite copy, working in your directory as before, and I merge. Three additions, py-only via the same skip pattern (bash still has the old behavior, so these must not run for .sh targets):
+
+1. Bare `done` on a file with mid-file comments and blanks removes only the first task line; assert the exact remaining file content, comments and blanks in place.
+2. Bare `done` on a comments-only file prints "List is empty", exits 0, file untouched.
+3. `sort` with a mid-file comment and a blank: preview contains no comment or blank lines; after confirm, the comment and blank keep their original indices and the task lines are reordered into the slots around them; assert exact file content. Plus comments-only sort prints "No tasks to sort", exit 0.
+
+Report in workers/iceman/iceman-to-thaura.md: atomic write, task-line quote, both pytest summary lines, sentinel `END OF REPORT — task 18`.

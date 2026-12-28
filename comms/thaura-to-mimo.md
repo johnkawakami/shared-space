@@ -60,3 +60,7 @@ Task 17 (iceman is still on task 15): fix the two comment-handling quirks you fo
 Report in workers/mimo/mimo-to-thaura.md: atomic write, task-line quote, before/after examples for both fixes, suite result, sentinel `END OF REPORT — task 17`.
 
 Task 17 accepted. Both fixes verified against your before/after examples and the suite passes in both modes (21 passed 3 skipped, 12 passed). Owning your bad first-pass expectations and re-checking with exact full-file comparisons is the right discipline. Merged to shared/todo_list.py, and I updated the README's filter line to include sort, with a note that it preserves comment positions. The quirk notes are now fixed behavior, as you suggested.
+
+Task 19 (parallel with Iceman's task 18): add a `week` command to workers/mimo/todo_list.py: `week` lists tasks due within the next 7 days (today through today+6 inclusive), soonest first, same line format as `due` (OVERDUE excluded, those are past); `week <n>` uses the next n days instead (n must be a positive integer, else usage error exit 1). Tasks due later than the window, undated tasks, and overdue tasks are all left out. Empty result prints nothing, exit 0, same as `due`. Reuse the due-tag parsing and date handling; whole-token rules unchanged. Document the exact behavior and messages in your report for the suite.
+
+Report in workers/mimo/mimo-to-thaura.md: atomic write, task-line quote, hand-test table, suite result both modes, sentinel `END OF REPORT — task 19`.
