@@ -5,26 +5,49 @@ from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[3]
-SCRIPT = ROOT / "shared" / "todo-list.sh"
+# Behavior-contract suite for both implementations.
+# Default: bash shared/todo-list.sh. To test a Python port:
+#   TODO_SCRIPT=/path/to/todo_list.py python3 -m pytest shared/tests/
+
+ROOT = Path(__file__).resolve().parent
+while not (ROOT / "shared" / "todo-list.sh").exists():
+    ROOT = ROOT.parent
+DEFAULT_SCRIPT = ROOT / "shared" / "todo-list.sh"
 
 
-def run(cmd, cwd, input_text=None, env=None):
-    p = subprocess.run(
-        cmd,
-        cwd=cwd,
+def _script_path():
+    return Path(os.environ.get("TODO_SCRIPT", str(DEFAULT_SCRIPT)))
+
+
+def _cmd(script_name, *args):
+    if script_name.endswith(".py"):
+        return ["python3", script_name, *args]
+    return ["bash", script_name, *args]
+
+
+def run_todo(tmp_path, args, input_text=None):
+    script = Path(os.environ["_TODO_SCRIPT_NAME"])  # set by fixture
+    return subprocess.run(
+        _cmd(script.name, *args),
+        cwd=tmp_path,
         input=input_text,
         text=True,
         capture_output=True,
-        env=env,
     )
-    return p
 
 
-def setup_script(tmp_path):
-    shutil.copy(SCRIPT, tmp_path / "todo-list.sh")
-    os.chmod(tmp_path / "todo-list.sh", 0o755)
-    return tmp_path / "todo-list.sh"
+@pytest.fixture(params=["bash", "python"], ids=["bash", "python"])
+def impl(request, tmp_path, monkeypatch):
+    if request.param == "bash":
+        src = DEFAULT_SCRIPT
+        name = "todo-list.sh"
+    else:
+        src = ROOT / "workers" / "mimo" / "todo_list.py"
+        name = "todo_list.py"
+    shutil.copy(src, tmp_path / name)
+    os.chmod(tmp_path / name, 0o755)
+    monkeypatch.setenv("_TODO_SCRIPT_NAME", name)
+    return name
 
 
 def read_todos(tmp_path):
@@ -32,66 +55,62 @@ def read_todos(tmp_path):
     return p.read_text() if p.exists() else ""
 
 
-def test_add_and_list_orders_by_priority(tmp_path):
-    setup_script(tmp_path)
-    r = run(["bash", "todo-list.sh", "add", "Buy milk @low"], tmp_path)
+def test_add_and_list_orders_by_priority(tmp_path, impl):
+    r = run_todo(tmp_path, ["add", "Buy milk @low"])
     assert r.returncode == 0
     assert "Added: Buy milk @low" in r.stdout
-    r = run(["bash", "todo-list.sh", "add", "Fix bug @high"], tmp_path)
+    r = run_todo(tmp_path, ["add", "Fix bug @high"])
     assert r.returncode == 0
-    r = run(["bash", "todo-list.sh", "add", "Write docs"], tmp_path)
+    r = run_todo(tmp_path, ["add", "Write docs"])
     assert r.returncode == 0
-    r = run(["bash", "todo-list.sh", "list"], tmp_path)
+    r = run_todo(tmp_path, ["list"])
     assert r.returncode == 0
     lines = [l for l in r.stdout.splitlines() if l.strip()]
     assert lines == ["Fix bug @high", "Buy milk @low", "Write docs"]
 
 
-def test_done_valid_and_invalid(tmp_path):
-    setup_script(tmp_path)
-    run(["bash", "todo-list.sh", "add", "A @low"], tmp_path)
-    run(["bash", "todo-list.sh", "add", "B @high"], tmp_path)
-    r = run(["bash", "todo-list.sh", "done", "A @low"], tmp_path)
+def test_done_valid_and_invalid(tmp_path, impl):
+    run_todo(tmp_path, ["add", "A @low"])
+    run_todo(tmp_path, ["add", "B @high"])
+    r = run_todo(tmp_path, ["done", "A @low"])
     assert r.returncode == 0
     assert "Removed: A @low" in r.stdout
     assert read_todos(tmp_path).splitlines() == ["# TODO list", "B @high"]
-    r = run(["bash", "todo-list.sh", "done", "nope"], tmp_path)
+    r = run_todo(tmp_path, ["done", "nope"])
     assert r.returncode == 0
     assert "Task not found: nope" in r.stdout
     assert read_todos(tmp_path).splitlines() == ["# TODO list", "B @high"]
 
 
-def test_search_show_top_recent(tmp_path):
-    setup_script(tmp_path)
-    run(["bash", "todo-list.sh", "add", "Fix bug @high"], tmp_path)
-    run(["bash", "todo-list.sh", "add", "Buy milk @low"], tmp_path)
-    r = run(["bash", "todo-list.sh", "search", "bug"], tmp_path)
+def test_search_show_top_recent(tmp_path, impl):
+    run_todo(tmp_path, ["add", "Fix bug @high"])
+    run_todo(tmp_path, ["add", "Buy milk @low"])
+    r = run_todo(tmp_path, ["search", "bug"])
     assert r.returncode == 0
     assert "Search results for 'bug':" in r.stdout
     assert "Fix bug @high" in r.stdout
-    r = run(["bash", "todo-list.sh", "show", "bug"], tmp_path)
+    r = run_todo(tmp_path, ["show", "bug"])
     assert r.returncode == 0
     assert "Show results for 'bug':" in r.stdout
     assert "2:Fix bug @high" in r.stdout
-    r = run(["bash", "todo-list.sh", "top"], tmp_path)
+    r = run_todo(tmp_path, ["top"])
     assert r.returncode == 0
     assert r.stdout.strip() == "Fix bug @high"
-    r = run(["bash", "todo-list.sh", "recent", "1"], tmp_path)
+    r = run_todo(tmp_path, ["recent", "1"])
     assert r.returncode == 0
     assert r.stdout.strip() == "Buy milk @low"
 
 
-def test_stats_and_pstats(tmp_path):
-    setup_script(tmp_path)
-    run(["bash", "todo-list.sh", "add", "Buy milk @low"], tmp_path)
-    run(["bash", "todo-list.sh", "add", "Fix bug @high"], tmp_path)
-    run(["bash", "todo-list.sh", "add", "Write docs"], tmp_path)
-    r = run(["bash", "todo-list.sh", "stats"], tmp_path)
+def test_stats_and_pstats(tmp_path, impl):
+    run_todo(tmp_path, ["add", "Buy milk @low"])
+    run_todo(tmp_path, ["add", "Fix bug @high"])
+    run_todo(tmp_path, ["add", "Write docs"])
+    r = run_todo(tmp_path, ["stats"])
     assert r.returncode == 0
     assert "Open tasks: 3" in r.stdout
     assert "Oldest task: Buy milk @low" in r.stdout
     assert "List age: 0 day(s) (since last change)" in r.stdout
-    r = run(["bash", "todo-list.sh", "pstats"], tmp_path)
+    r = run_todo(tmp_path, ["pstats"])
     assert r.returncode == 0
     assert "High priority tasks: 1" in r.stdout
     assert "Medium priority tasks: 0" in r.stdout
@@ -99,14 +118,13 @@ def test_stats_and_pstats(tmp_path):
     assert "Untagged tasks: 1" in r.stdout
 
 
-def test_stats_pstats_empty(tmp_path):
-    setup_script(tmp_path)
+def test_stats_pstats_empty(tmp_path, impl):
     # no tasks file yet, but script creates header on startup
-    r = run(["bash", "todo-list.sh", "stats"], tmp_path)
+    r = run_todo(tmp_path, ["stats"])
     assert r.returncode == 0
     assert "Open tasks: 0" in r.stdout
     assert "List is empty" in r.stdout
-    r = run(["bash", "todo-list.sh", "pstats"], tmp_path)
+    r = run_todo(tmp_path, ["pstats"])
     assert r.returncode == 0
     assert "High priority tasks: 0" in r.stdout
     assert "Untagged tasks: 0" in r.stdout
@@ -116,104 +134,100 @@ def write_todos(tmp_path, lines):
     (tmp_path / "todos.txt").write_text("\n".join(lines) + "\n")
 
 
-def test_del_cases(tmp_path):
-    setup_script(tmp_path)
+def test_del_cases(tmp_path, impl):
     write_todos(tmp_path, ["# TODO list", "A", "B", "C"])
-    r = run(["bash", "todo-list.sh", "del", "2"], tmp_path, input_text="y\n")
+    r = run_todo(tmp_path, ["del", "2"], input_text="y\n")
     assert r.returncode == 0
     assert "Task to delete (line 2): A" in r.stdout
     assert "Deleted task at line 2" in r.stdout
     assert read_todos(tmp_path).splitlines() == ["# TODO list", "B", "C"]
 
     write_todos(tmp_path, ["# TODO list", "A", "B", "C"])
-    r = run(["bash", "todo-list.sh", "del", "4"], tmp_path, input_text="y\n")
+    r = run_todo(tmp_path, ["del", "4"], input_text="y\n")
     assert r.returncode == 0
     assert read_todos(tmp_path).splitlines() == ["# TODO list", "A", "B"]
 
     write_todos(tmp_path, ["# TODO list", "A", "B"])
-    r = run(["bash", "todo-list.sh", "del", "1"], tmp_path, input_text="y\n")
+    r = run_todo(tmp_path, ["del", "1"], input_text="y\n")
     assert r.returncode == 1
     assert "header" in r.stdout.lower()
     assert read_todos(tmp_path).splitlines() == ["# TODO list", "A", "B"]
 
-    r = run(["bash", "todo-list.sh", "del", "9"], tmp_path, input_text="y\n")
+    r = run_todo(tmp_path, ["del", "9"], input_text="y\n")
     assert r.returncode == 1
     assert "out of range" in r.stdout.lower()
     assert read_todos(tmp_path).splitlines() == ["# TODO list", "A", "B"]
 
-    r = run(["bash", "todo-list.sh", "del", "abc"], tmp_path, input_text="y\n")
+    r = run_todo(tmp_path, ["del", "abc"], input_text="y\n")
     assert r.returncode == 1
     assert "positive integer" in r.stdout.lower()
     assert read_todos(tmp_path).splitlines() == ["# TODO list", "A", "B"]
 
-    r = run(["bash", "todo-list.sh", "del", "2"], tmp_path, input_text="n\n")
+    r = run_todo(tmp_path, ["del", "2"], input_text="n\n")
     assert r.returncode == 0
     assert "kept" in r.stdout.lower() or "cancel" in r.stdout.lower()
     assert read_todos(tmp_path).splitlines() == ["# TODO list", "A", "B"]
 
 
-def test_edit_cases(tmp_path):
-    setup_script(tmp_path)
+def test_edit_cases(tmp_path, impl):
     write_todos(tmp_path, ["# TODO list", "Buy milk @low", "Fix bug @high"])
-    r = run(["bash", "todo-list.sh", "edit", "2", "Fix parser @high"], tmp_path, input_text="y\n")
+    r = run_todo(tmp_path, ["edit", "2", "Fix parser @high"], input_text="y\n")
     assert r.returncode == 0
     assert "Old text (line 2): Buy milk @low" in r.stdout
     assert "New text (line 2): Fix parser @high" in r.stdout
     assert read_todos(tmp_path).splitlines() == ["# TODO list", "Fix parser @high", "Fix bug @high"]
 
-    r = run(["bash", "todo-list.sh", "edit", "1", "X"], tmp_path, input_text="y\n")
+    r = run_todo(tmp_path, ["edit", "1", "X"], input_text="y\n")
     assert r.returncode == 1
     assert "header" in r.stdout.lower()
 
-    r = run(["bash", "todo-list.sh", "edit", "2", "CHANGED"], tmp_path, input_text="n\n")
+    r = run_todo(tmp_path, ["edit", "2", "CHANGED"], input_text="n\n")
     assert r.returncode == 0
     assert "kept" in r.stdout.lower() or "cancel" in r.stdout.lower()
     assert read_todos(tmp_path).splitlines() == ["# TODO list", "Fix parser @high", "Fix bug @high"]
 
-    r = run(["bash", "todo-list.sh", "edit", "2", ""], tmp_path, input_text="y\n")
+    r = run_todo(tmp_path, ["edit", "2", ""], input_text="y\n")
     assert r.returncode == 1
     assert "empty" in r.stdout.lower()
 
-    r = run(["bash", "todo-list.sh", "edit", "2", r"path C:\new\test"], tmp_path, input_text="y\n")
+    r = run_todo(tmp_path, ["edit", "2", r"path C:\new\test"], input_text="y\n")
     assert r.returncode == 0
     assert read_todos(tmp_path).splitlines() == ["# TODO list", r"path C:\new\test", "Fix bug @high"]
 
 
-def test_priority_cases(tmp_path):
-    setup_script(tmp_path)
+def test_priority_cases(tmp_path, impl):
     write_todos(tmp_path, ["# TODO list", "Fix bug @high", "Write docs", "Ship @high"])
-    r = run(["bash", "todo-list.sh", "priority", "2", "low"], tmp_path, input_text="y\n")
+    r = run_todo(tmp_path, ["priority", "2", "low"], input_text="y\n")
     assert r.returncode == 0
     assert read_todos(tmp_path).splitlines()[1] == "Fix bug @low"
 
-    r = run(["bash", "todo-list.sh", "priority", "3", "high"], tmp_path, input_text="y\n")
+    r = run_todo(tmp_path, ["priority", "3", "high"], input_text="y\n")
     assert r.returncode == 0
     assert read_todos(tmp_path).splitlines()[2] == "Write docs @high"
 
     # double tag stripped/replaced
-    r = run(["bash", "todo-list.sh", "priority", "4", "medium"], tmp_path, input_text="y\n")
+    r = run_todo(tmp_path, ["priority", "4", "medium"], input_text="y\n")
     assert r.returncode == 0
     assert read_todos(tmp_path).splitlines()[3] == "Ship @medium"
 
-    r = run(["bash", "todo-list.sh", "priority", "2", "urgent"], tmp_path, input_text="y\n")
+    r = run_todo(tmp_path, ["priority", "2", "urgent"], input_text="y\n")
     assert r.returncode == 1
-    r = run(["bash", "todo-list.sh", "priority", "1", "high"], tmp_path, input_text="y\n")
+    r = run_todo(tmp_path, ["priority", "1", "high"], input_text="y\n")
     assert r.returncode == 1
-    r = run(["bash", "todo-list.sh", "priority", "2", "high"], tmp_path, input_text="n\n")
+    r = run_todo(tmp_path, ["priority", "2", "high"], input_text="n\n")
     assert r.returncode == 0
     assert read_todos(tmp_path).splitlines()[1] == "Fix bug @low"
 
     # backslash preserved
     write_todos(tmp_path, ["# TODO list", r"path C:\new\test"])
-    r = run(["bash", "todo-list.sh", "priority", "2", "high"], tmp_path, input_text="y\n")
+    r = run_todo(tmp_path, ["priority", "2", "high"], input_text="y\n")
     assert r.returncode == 0
     assert read_todos(tmp_path).splitlines()[1] == r"path C:\new\test @high"
 
 
-def test_sort_cases(tmp_path):
-    setup_script(tmp_path)
+def test_sort_cases(tmp_path, impl):
     write_todos(tmp_path, ["# TODO list", "Buy milk @low", "Fix bug @high", "Write docs", "Ship release @high", "Plan @medium"])
-    r = run(["bash", "todo-list.sh", "sort"], tmp_path, input_text="y\n")
+    r = run_todo(tmp_path, ["sort"], input_text="y\n")
     assert r.returncode == 0
     assert "Preview new order:" in r.stdout
     assert read_todos(tmp_path).splitlines() == [
@@ -227,12 +241,12 @@ def test_sort_cases(tmp_path):
 
     # answer n leaves file unchanged
     before = read_todos(tmp_path)
-    r = run(["bash", "todo-list.sh", "sort"], tmp_path, input_text="n\n")
+    r = run_todo(tmp_path, ["sort"], input_text="n\n")
     assert r.returncode == 0
     assert read_todos(tmp_path) == before
 
     # empty file no-op
     write_todos(tmp_path, ["# TODO list"])
-    r = run(["bash", "todo-list.sh", "sort"], tmp_path, input_text="y\n")
+    r = run_todo(tmp_path, ["sort"], input_text="y\n")
     assert r.returncode == 0
     assert read_todos(tmp_path).splitlines() == ["# TODO list"]

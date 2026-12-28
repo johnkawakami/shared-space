@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Python 3 port of shared/todo-list.sh — same CLI, prompts, exit codes, file format."""
 
+import datetime
 import os
 import re
 import sys
@@ -9,6 +10,8 @@ import time
 TODO_FILE = "todos.txt"
 HEADER = "# TODO list"
 PRIORITY_ORDER = ("high", "medium", "low")
+DUE_RE = re.compile(r"@due:(\d{4}-\d{2}-\d{2})(?![0-9A-Za-z])")
+DUE_STRIP_RE = re.compile(r" ?@due:\d{4}-\d{2}-\d{2}(?![0-9A-Za-z])")
 
 
 def ensure_file():
@@ -91,7 +94,7 @@ def usage():
     prog = os.path.basename(sys.argv[0]) if sys.argv[0] else "todo-list"
     # bash uses $0 which is the invoked path; match basename-ish via $0
     prog = sys.argv[0] if sys.argv[0] else prog
-    print(f"Usage: {prog} {{add|list|done|search|show|top|stats|pstats|del|edit|priority|sort}} [task]")
+    print(f"Usage: {prog} {{add|list|done|search|show|top|stats|pstats|recent|del|edit|priority|due|sort}} [task]")
     print("  add <task>           - Add a task (use @high/@medium/@low for priority)")
     print("  list                 - List all tasks, sorted by priority")
     print("  done <task>          - Mark task as done (remove it)")
@@ -104,6 +107,9 @@ def usage():
     print("  del <line_number>    - Delete the nth line after confirmation")
     print("  edit <n> <text>      - Replace the nth line's text after confirmation")
     print("  priority <n> <level> - Set the nth task's tag to @high/@medium/@low after confirmation")
+    print("  due                  - List tasks with due dates (soonest first, OVERDUE marked)")
+    print("  due <n> <YYYY-MM-DD> - Set the nth task's due date (@due:YYYY-MM-DD) after confirmation")
+    print("  due <n> clear        - Clear the nth task's due date after confirmation")
     print("  sort                 - Reorder tasks by priority after confirmation")
     sys.exit(0)
 
@@ -350,6 +356,82 @@ def cmd_priority(lines, arg, level):
         print("Priority change cancelled; task kept")
 
 
+def strip_due_tags(line):
+    return DUE_STRIP_RE.sub("", line).strip()
+
+
+def extract_due(task):
+    m = DUE_RE.search(task)
+    if not m:
+        return None
+    try:
+        return datetime.date.fromisoformat(m.group(1))
+    except ValueError:
+        return None
+
+
+def cmd_due_list(lines):
+    today = datetime.date.today()
+    items = []
+    for ln in tasks_body(lines):
+        d = extract_due(ln)
+        if d is not None:
+            items.append((d, ln))
+    items.sort(key=lambda x: x[0])  # soonest first; stable for ties
+    for d, ln in items:
+        if d < today:
+            print(f"{ln} OVERDUE")
+        else:
+            print(ln)
+
+
+def cmd_due_set(lines, n_arg, date_arg):
+    if not n_arg or date_arg is None:
+        print(f"Usage: {sys.argv[0]} due <line_number> <YYYY-MM-DD|clear>")
+        sys.exit(1)
+    n = parse_line_arg(n_arg)
+    if n == 1:
+        print("Error: line 1 is the # TODO list header and cannot be changed")
+        sys.exit(1)
+    check_line_range(n, lines)
+    old = lines[n - 1]
+    stripped = strip_due_tags(old)
+
+    if date_arg == "clear":
+        new_line = stripped
+        print(f"Old text (line {n}): {old}")
+        print(f"New text (line {n}): {new_line}")
+        if confirm("Are you sure you want to change this due date? [y/N] "):
+            new = lines[: n - 1] + [new_line] + lines[n:]
+            write_lines(new)
+            print(f"Due date cleared at line {n}")
+        else:
+            print("Due date change cancelled; task kept")
+        return
+
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date_arg):
+        print("Error: invalid date, expected YYYY-MM-DD")
+        sys.exit(1)
+    try:
+        datetime.date.fromisoformat(date_arg)
+    except ValueError:
+        print("Error: invalid date, expected YYYY-MM-DD")
+        sys.exit(1)
+
+    if stripped == "":
+        new_line = f"@due:{date_arg}"
+    else:
+        new_line = f"{stripped} @due:{date_arg}"
+    print(f"Old text (line {n}): {old}")
+    print(f"New text (line {n}): {new_line}")
+    if confirm("Are you sure you want to change this due date? [y/N] "):
+        new = lines[: n - 1] + [new_line] + lines[n:]
+        write_lines(new)
+        print(f"Due date set to @due:{date_arg} at line {n}")
+    else:
+        print("Due date change cancelled; task kept")
+
+
 def cmd_sort(lines):
     header = lines[0] if lines else HEADER
     rest = body_all(lines)
@@ -407,6 +489,11 @@ def main():
         cmd_edit(lines, rest[0] if rest else None, rest[1:])
     elif cmd == "priority":
         cmd_priority(lines, rest[0] if rest else None, rest[1] if len(rest) > 1 else None)
+    elif cmd == "due":
+        if not rest:
+            cmd_due_list(lines)
+        else:
+            cmd_due_set(lines, rest[0], rest[1] if len(rest) > 1 else None)
     elif cmd == "sort":
         cmd_sort(lines)
     else:

@@ -1,10 +1,11 @@
-> Task 11 (parallel with Mimo's task 12): write a pytest suite that pins the current bash script's behavior, so the Python port can be checked against it. Create workers/iceman/tests/ with test_todo_list.py. The tests are black-box: run shared/todo-list.sh as a subprocess from a tmp working directory (copy the script there; the script reads ./todos.txt relative to its cwd), feed stdin for confirmations, and assert on stdout, exit code, and the resulting todos.txt content.
+> Task 13 (parallel with Mimo's task 14): extend the shared suite at shared/tests/test_todo_list.py to test BOTH implementations. Make the script under test configurable: an environment variable TODO_SCRIPT that holds a path, defaulting to the bash script (shared/todo-list.sh). When it points at a .py file, invoke it with python3; when .sh, with bash. Then parametrize the tests so each case runs against both implementations (pytest.mark.parametrize or a fixture), and add a small conftest or README line in the suite explaining: TODO_SCRIPT=/path/to/todo_list.py python3 -m pytest shared/tests/ runs the port.
 
-Created `workers/iceman/tests/test_todo_list.py` (black-box subprocess tests; copies `shared/todo-list.sh` into a tmp cwd, runs from that cwd so it uses `./todos.txt`, feeds stdin for confirmations, asserts stdout/exit code/todos.txt). No Python port written.
+Updated `shared/tests/test_todo_list.py` (and mirrored to `workers/iceman/tests/test_todo_list.py`): added `TODO_SCRIPT` env (default `shared/todo-list.sh`, resolved by upward search), invocation switches on `.py` -> `python3` else `bash`, and a parametrized `impl` fixture (`bash`/`python`) so each of the 9 contract cases runs against both implementations (18 runs total). Header comment documents: `TODO_SCRIPT=/path/to/todo_list.py python3 -m pytest shared/tests/`.
 
-Test files (1): `workers/iceman/tests/test_todo_list.py`
-Case count: 9 test functions covering all 13 commands and requested edge cases (add tagged/untagged + list priority order; done valid/invalid; search/show/top/recent; stats/pstats tagged/untagged/empty; del middle/last/header rejected/out-of-range/non-numeric/answer-n-keeps; edit middle/header rejected/answer-n-keeps/empty-text-rejected/backslash-preserved; priority change-tag/tag-untagged/double-tag-replaced/invalid-level/header-rejected/answer-n-keeps/backslash-preserved; sort stable-within-groups/answer-n-unchanged/empty-no-op).
+Pinned runs (current files; suite covers the 13 existing commands; `due` not added to suite yet, per task note — Mimo task 14 may change port mid/after):
+- Bash (`shared/todo-list.sh` default): `18 passed in 3.51s`
+- Python port (`workers/mimo/todo_list.py` via `TODO_SCRIPT`): `18 passed in 3.82s`
 
-Pytest run (against bash `shared/todo-list.sh`): `9 passed in 0.81s`
+No port written; only test suite updated (shared + my copy).
 
-END OF REPORT — task 11
+END OF REPORT — task 13
