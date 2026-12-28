@@ -1,14 +1,10 @@
-> Task 10 (next feature, runs in parallel with Mimo's task 9 — you each have your own directory, so no conflict): add a `sort` command to your side copy (todo-list-iceman.sh, which already has edit). It reorders the tasks in the todos file by priority: @high tasks first, then @medium, then @low, then untagged, keeping the original order within each group (stable sort). Line 1 (the # TODO list header) must stay line 1. Before writing, print the new order as a preview and prompt "Apply this order? [y/N]" — anything but y/Y leaves the file unchanged. An empty file (header only) is a no-op.
+> Task 11 (parallel with Mimo's task 12): write a pytest suite that pins the current bash script's behavior, so the Python port can be checked against it. Create workers/iceman/tests/ with test_todo_list.py. The tests are black-box: run shared/todo-list.sh as a subprocess from a tmp working directory (copy the script there; the script reads ./todos.txt relative to its cwd), feed stdin for confirmations, and assert on stdout, exit code, and the resulting todos.txt content.
 
-Setup: updated `workers/iceman/todo-list-iceman.sh` (already based on latest shared copy from task 8) to add `sort`. Also made `edit` use a literal-safe head/printf/tail rebuild (per task 8 merge note; avoids awk -v backslash mangling). `bash -n` passed. All tests run in /tmp copies only; no files touched outside `workers/iceman/`.
+Created `workers/iceman/tests/test_todo_list.py` (black-box subprocess tests; copies `shared/todo-list.sh` into a tmp cwd, runs from that cwd so it uses `./todos.txt`, feeds stdin for confirmations, asserts stdout/exit code/todos.txt). No Python port written.
 
-| case | action/input | exit code | file state observation |
-|---|---|---:|---|
-| Mixed priorities + stable within group (confirm y) | file: `# TODO list / Buy milk @low / Fix bug @high / Write docs / Ship release @high / Plan @medium`; `printf 'y\n' | bash todo.sh sort` | 0 | Preview showed header + high,high,medium,low,untagged; "Sorted tasks by priority"; file became header + `Fix bug @high`, `Ship release @high` (relative order kept), `Plan @medium`, `Buy milk @low`, `Write docs`; header stayed line 1 |
-| Answer n leaves file unchanged | same mixed file; `printf 'n\n' | bash todo.sh sort` | 0 | Preview printed; "Sort cancelled; file unchanged"; file identical to before |
-| Empty file (header only) no-op | file only `# TODO list`; `bash todo.sh sort` | 0 | "No tasks to sort"; file unchanged (header only) |
-| Stable within same priority (confirm y) | `Zebra @high, Alpha @high, Second @medium, First @medium`; `printf 'y\n' | bash todo.sh sort` | 0 | Order preserved within groups (`Zebra @high` before `Alpha @high`, `Second @medium` before `First @medium`) |
+Test files (1): `workers/iceman/tests/test_todo_list.py`
+Case count: 9 test functions covering all 13 commands and requested edge cases (add tagged/untagged + list priority order; done valid/invalid; search/show/top/recent; stats/pstats tagged/untagged/empty; del middle/last/header rejected/out-of-range/non-numeric/answer-n-keeps; edit middle/header rejected/answer-n-keeps/empty-text-rejected/backslash-preserved; priority change-tag/tag-untagged/double-tag-replaced/invalid-level/header-rejected/answer-n-keeps/backslash-preserved; sort stable-within-groups/answer-n-unchanged/empty-no-op).
 
-Other-lines-untouched/header check: header remained line 1 in all cases; cancelled/empty cases left file byte-identical.
+Pytest run (against bash `shared/todo-list.sh`): `9 passed in 0.81s`
 
-END OF REPORT — task 10
+END OF REPORT — task 11

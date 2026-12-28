@@ -15,8 +15,6 @@
 
 ## Open
 
-| 11 | iceman | pytest suite pinning the bash script's behavior: workers/iceman/tests/test_todo_list.py, black-box subprocess tests from a tmp cwd, all 13 commands and the session's edge cases, green against bash, then STOP. No port work (that is task 12). Atomic report, task-line quote, sentinel `END OF REPORT — task 11`. Runs in parallel with Mimo's task 12. | assigned |
-| 12 | mimo | Python 3 port of the script: workers/mimo/todo_list.py, single file, stdlib only, same CLI, prompts, exit codes, file format (todos.txt in cwd, header line 1 protected, whole-token tags). Will be checked against iceman's task 11 suite. Atomic report, task-line quote, sentinel `END OF REPORT — task 12`. Runs in parallel with iceman's task 11. | assigned |
 | # | Worker | Task | Status |
 |---|--------|------|--------|
 
@@ -26,6 +24,8 @@
 |---|--------|------|--------|
 | 5 | nemotron | Implement `del <n>` | Code verified by manager (report never reached sentinel): validation, range check, confirm-with-default-keep, clean sed delete all pass. Merged into shared with a header guard (del 1 rejected; friction 1-2 header convention). Third top-level stray written during the turn; archived. |
 | 9 | mimo | Add `priority <n> <level>` | Report with sentinel and 15-case test table received, matching manager verification (double-tag strip, backslash preservation, whole-token matching all correct). Merged into shared unchanged. |
+| 11 | iceman | pytest suite | Report with sentinel received; suite copied to shared/tests/ with one manager fix (ROOT resolves from any repo location). 9 passed against bash, re-verified by manager. |
+| 12 | mimo | Python 3 port | Report with sentinel received: 56-case parity battery, and iceman's suite passed against the port; both re-verified by manager (9 passed). Port merged to shared/todo_list.py. Mimo matched bash's exit-0-on-cancel and unknown-command behavior over the task text's looser wording, correct call. |
 | 10 | iceman | Add `sort` | Report with sentinel and test table received, matching manager verification (stable within groups, cancel keeps file, empty no-op). Merged into shared unchanged. Note: its side copy still points TODO_FILE at todos.txt instead of its own side file; flagged in channel. |
 | 8 | iceman | Add `edit <n> <new text>` | Report with sentinel and full test table received, matching the manager's own verification. Merged into shared with one fix: awk -v mangled backslashes in new text (\n became a newline); replaced with a head/printf/tail rebuild. Manifest regenerated, shared/ clean. |
 | 7 | iceman | Comprehension check | Passed: all four answers correct, task line quoted, atomic write, sentinel, no strays. |

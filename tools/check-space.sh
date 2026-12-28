@@ -21,8 +21,7 @@ check)
         fi
     done < "$MANIFEST"
     # Files in shared/ that the manifest does not know about
-    for f in shared/*; do
-        case "$f" in shared/MANIFEST.sha256) continue ;; esac
+    for f in $(find shared -type f ! -name MANIFEST.sha256 ! -path "*__pycache__*" | sort); do
         grep -q " $(echo "$f" | sed 's| |\\ |g')$" "$MANIFEST" || { echo "UNEXPECTED: $f"; status=1; }
     done
     dirty=$(git status --short shared/ | grep -v MANIFEST || true)
@@ -31,7 +30,7 @@ check)
     exit $status
     ;;
 update)
-    sha256sum shared/todo-list.sh shared/todos.txt > shared/MANIFEST.sha256
+    find shared -type f ! -name MANIFEST.sha256 ! -path "*__pycache__*" | sort | xargs sha256sum > shared/MANIFEST.sha256
     echo "manifest updated"
     ;;
 *)

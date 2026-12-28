@@ -1,49 +1,37 @@
-> Task 9 (next feature): first re-copy the shared script into your side copy — `cp shared/todo-list.sh workers/mimo/todo-list-mimo.sh` — it has moved on since your last copy (now has add, list, done, search, show, top, stats, pstats, recent, del, edit). Then add a `priority <n> <level>` command to your side copy: sets the priority tag of the nth task to @high, @medium, or @low. [...]
+Task 12 (parallel with Iceman's task 11): port the todo-list script from bash to Python 3. Write workers/mimo/todo_list.py implementing the same CLI: add, list, done, search, show, top, stats, pstats, recent, del, edit, priority, sort. Same behavior: reads todos.txt in the current working directory (create it with the # TODO list header if missing), same prompts, same error messages where practical, same exit codes (0 success, 1 error or cancelled confirmation), same file format (one task per line, header line 1 protected, @high/@medium/@low whole-token tags).
 
-Report (Mimo): `priority` implemented in side copy after re-copy from shared; all listed cases pass. STOP.
+Deliverable: `workers/mimo/todo_list.py` — single file, stdlib only (`os`, `re`, `sys`, `time`), plain `sys.argv`. Compiles clean (`python3 -m py_compile`).
 
-## What I did
+## Verification
 
-1. `cp shared/todo-list.sh workers/mimo/todo-list-mimo.sh` (picked up add/list/done/search/show/top/stats/pstats/recent/del/edit + whole-token fix).
-2. Set `TODO_FILE` to `todo-list-mimo-todos.txt` (side-copy convention).
-3. Added `priority <n> <level>` before the usage case; usage block updated.
+**A. Bash parity battery (56 cases)** — side-by-side in /tmp: identical stdout+stderr (after normalizing `$0` and stats age days) and identical exit codes and identical resulting `todos.txt` for every case:
 
-## Behavior
+| Area | Cases (all PASS) |
+|---|---|
+| usage/add | no-args usage, add, add empty→1 |
+| list | list, list empty, formfeed in body, whitespace body, tag boundary `@highx` |
+| done | match, no-match, bare, bare empty, empty-string arg |
+| search | match, no-match→1, no-arg→1, empty-string→1 |
+| show | match, header match, no-match→1, empty-string→1 |
+| top/stats/pstats | each once, tag boundary |
+| recent | default, 2, 1, 0→1, header-only→1, only-comments→1 |
+| del | y, n, header→1, abc→1, no-arg→1, 0→1, out-of-range→1 |
+| edit | y, multiword y, n, empty→1, header→1, out-of-range→1, backslash path |
+| priority | replace y, untagged y, double-tag y, n, bad-level→1, header→1, out-of-range→1, backslash path |
+| sort | y, n, empty |
+| unknown | exit 0 (bash `*)` falls through to usage; matched) |
 
-- Validates n (positive int), rejects n=1 (header), range-checks against file length.
-- Validates level ∈ {high, medium, low} else exit 1.
-- Strips any existing `@high`/`@medium`/`@low` tokens (start-of-line or space-prefixed, whole-token so `@highway` untouched), trims, appends ` @$level` (or `@$level` if line empty after strip).
-- Shows old + new text, prompts `Are you sure you want to change this priority? [y/N]`; only y/Y writes.
-- Write via head/printf/tail rebuild (no awk -v, no sed -i on task text) — backslashes preserved.
-- Other lines untouched.
+**B. Iceman's Task 11 pytest suite** — temporary copy with `SCRIPT`/invocation pointed at `todo_list.py`: **9 passed** (add/list order, done, search/show/top/recent, stats, stats-empty, del, edit, priority, sort).
 
-## Test table (all in /tmp; `bash -n` exit 0 first)
+## Notes / minor mismatches
 
-| # | Case | Input / action | Result | Exit |
-|---|------|----------------|--------|------|
-| 1 | change existing tag | line `urgent @high`, level low, answer y | `urgent @low` | 0 |
-| 2 | tag untagged | line `plain task`, level medium, y | `plain task @medium` | 0 |
-| 3 | invalid level | level `urgent` | error, no write | 1 |
-| 3b | invalid level case | level `HIGH` | error, no write | 1 |
-| 4 | header protected | n=1 | error, no write | 1 |
-| 5 | answer n keeps | n=3 low, answer n | unchanged, cancel msg | 0 |
-| 6a | n=0 | | out of range | 1 |
-| 6b | n=abc | | not a positive integer | 1 |
-| 6c | n=99 (> total) | | out of range | 1 |
-| 7 | other lines untouched | y on line 4 of 6 | diff shows only line 4 | 0 |
-| 8 | replace double tag | `double @high @low` → medium, y | `double @medium` (both old tags gone) | 0 |
-| 9 | missing args | `priority 2` / `priority` | usage | 1 |
-| 10 | backslash preserved | `path C:\temp\file` → high, y | `path C:\temp\file @high` (cat -A verified) | 0 |
-| 11 | list/pstats regression | after changes | correct counts/order | 0 |
-| 12 | line is only a tag | `@high` → low, y | `@low` (not `@high @low`) | 0 |
-| 13 | same-level set | `@high` → high, y | `@high` | 0 |
+1. **Cancelled confirmation exit code**: task text says "1 error or cancelled confirmation", but bash (and iceman's suite) exit **0** on cancel for del/edit/priority/sort. Port matches **bash (0)** so the pytest suite passes. Flip is a one-liner if you want the task-text semantics instead.
+2. **Prompts on pipes**: bash `read -p` suppresses the prompt when stdin is not a tty; port does the same (`sys.stdin.isatty()`). Interactive use still shows prompts on stderr.
+3. **`show` can return header line**: bash `grep -n` numbers lines so the `grep -v '^#'` filter does not drop `1:# TODO list` when it matches — port reproduces this.
+4. **`recent` pipeline exit**: bash `tail | grep -v | grep -v` exits 1 when zero lines survive filtering (e.g. `recent 0`, header-only) even though the file is non-empty — port matches.
+5. **Unknown subcommand**: bash exits 0 after printing usage (no `exit 1` in `*)`); port matches.
+6. **`splitlines()` trap**: Python `str.splitlines()` splits on `\f`/`\v` too; port splits on `\n` only so formfeed-in-task lines stay intact (verified against bash).
 
-## Notes for merge
+File format, whole-token `@high/@medium/@low` matching (via `(?![0-9A-Za-z])`), header line-1 protection, and header-on-startup creation all match the bash script.
 
-- Strip loop removes every priority tag so a line can hold at most one tag after `priority` runs — matches `get_priority_index` first-tag-wins semantics for lines that already had two.
-- `@highway` is never stripped (whole-token), consistent with the task-6 fix.
-- Nothing outside `workers/mimo/` touched except this report.
-
-**Files touched:** `workers/mimo/todo-list-mimo.sh`, this report.
-
-END OF REPORT — task 9
+END OF REPORT — task 12

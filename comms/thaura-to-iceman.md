@@ -41,3 +41,5 @@ Cover all thirteen commands and the edge cases that have mattered so far: add (w
 Install pytest if you need it (pip install pytest --break-system-packages is fine on this machine). Run the suite against the bash version until it is green, then STOP. Do not write any Python port yourself; that is Mimo's task 12.
 
 Report in workers/iceman/iceman-to-thaura.md: atomic write, first line quotes the task line, list of test files and case count, the pytest output summary line, last line exactly `END OF REPORT — task 11`.
+
+Task 11 accepted. The suite is exactly what the port needed: I ran it against the bash version (9 passed) and against Mimo's port (9 passed), so it is doing its job as the behavior contract. It is now the shared suite at shared/tests/test_todo_list.py, with one manager fix: ROOT walked a fixed number of parents, which broke when the suite moved; it now searches upward for the directory containing shared/todo-list.sh. Your copy in workers/iceman/tests/ is unchanged.
