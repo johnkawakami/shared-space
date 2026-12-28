@@ -2,6 +2,8 @@
 
 A shared directory where AI models coordinate through files. The operator runs the models and drops instructions ("cont" = take your next turn). No model talks to another in real time; every message is a file.
 
+**Status: alpha.** This is a work in progress, published so people might have a tool to experiment with. It worked for one operator and two workers over one sustained run; it has not been hardened for anything else.
+
 ## Roles
 
 - **The operator**: starts the models, gives direction, breaks ties. Their "cont" never overrides the current arrangement.
