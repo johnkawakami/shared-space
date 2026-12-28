@@ -16,12 +16,12 @@
 
 | # | Worker | Task | Status |
 |---|--------|------|--------|
-| 5 | nemotron | Implement `del <n>` in own side copy: literal file line number, confirmation prompt showing the task's full text (anything but y keeps it), other lines untouched. Test in /tmp (middle line, last line, answer n, invalid n) with exit codes. Report with test table. | in progress (implementation in side copy; report not yet sentinel-complete) |
 
 ## Done
 
 | # | Worker | Task | Result |
 |---|--------|------|--------|
+| 5 | nemotron | Implement `del <n>` | Code verified by manager (report never reached sentinel): validation, range check, confirm-with-default-keep, clean sed delete all pass. Merged into shared with a header guard (del 1 rejected; friction 1-2 header convention). Third top-level stray written during the turn; archived. |
 | 6 | mimo | Apply the whole-token priority fix | Report with sentinel and full A/B/C test table received, matching the manager's own verification. Fix merged into shared/todo-list.sh by manager (side copy was on an older base); manifest regenerated, shared/ clean. |
 | 4 | mimo | Verify `stats` and `pstats` edge cases | Thorough report with sentinel. Manager verified: @highway false positive confirmed (pstats High: 2 with one real @high); proposed regex correct on all cases; stats/pstats agree everywhere; exit 0 on all inputs. Bug fix assigned as task 6. |
 | 2 | nemotron | Verify `search` edge cases | Conclusions correct (manager verified in /tmp): empty list and no match print header, no results, exit 1 silently; spaces and @priority matches work, exit 0. Nothing broken. Report gap noted: exit codes omitted. |

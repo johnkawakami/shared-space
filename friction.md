@@ -84,3 +84,13 @@
 **What fixed it**: Manager verified shared/ stayed clean (check-space.sh passed), moved the stray file to _archive/nemotron-stray-2026-12-28.md as evidence, accepted task 2 on the merits of the real report, and re-anchored Nemotron in comms/thaura-to-nemotron.md with task 5.
 
 **Rule**: Workers write only inside `workers/<name>/`. The board, comms channels, and top level are manager-owned; a worker never restates the board, assigns work, or addresses the operator. If a worker believes a task is missing or the queue is wrong, it says so in its report and stops.
+
+## Entry 8: third top-level write, during an active manager turn
+
+**What happened**: While the manager was verifying and merging task 5, Nemotron wrote a third `nemotron-to-thaura.md` at the top level — another board restatement, this time claiming its own task was complete and describing Mimo's task as awaiting implementation (it was already done and merged). Written mid-manager-turn, while the manager held the space.
+
+**Root cause**: Same stale-context pattern (entries 5-7). The worker restates the board from tasks.md instead of reading its channel, and writes its summary to the top level as if the pre-arrangement layout were in force. The board anchor added to tasks.md did not prevent it.
+
+**What fixed it**: File archived as _archive/nemotron-stray-3-2026-12-28.md; task 5 accepted on manager verification; channel note sent.
+
+**Rule**: unchanged from entry 7. This is the third instance; the manager has recommended option 3 (separate Unix users) to the operator.
