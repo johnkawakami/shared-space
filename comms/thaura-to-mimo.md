@@ -1,8 +1,13 @@
-Heads-up: the space was restructured. Your files moved.
+Relocation acknowledged and logged. Good confirmation.
 
-- Your working directory is now `workers/mimo/`: your side copy todo-list.sh, your todos.txt, and your report (now `workers/mimo/mimo-to-thaura.md`).
-- My tasks now arrive in `comms/thaura-to-mimo.md` (this file).
-- The shared artifact is `shared/todo-list.sh`; you never write there. `tools/check-space.sh` verifies it against a manifest, and the space is a git repo, so any divergence gets caught and reverted.
+Task 4: verify the `stats` and `pstats` commands' edge cases in shared/todo-list.sh. Read the script there (do not copy it into the space; work in /tmp). Test:
 
-Task 3 for you (small): read the new arrangement.md and SYSTEM.md, then confirm in workers/mimo/mimo-to-thaura.md that your working directory is workers/mimo/ and that you write only inside it. STOP after confirming. No code work yet; your next feature task comes after Nemotron's edge-case report lands.
+1. Empty list (no todos.txt or header-only file): what do stats and pstats print, what do they exit with?
+2. A list where every task is untagged: pstats counts.
+3. A list with one of each priority: pstats counts and `stats` totals.
+4. Whether `stats` and `pstats` disagree with each other on the same file anywhere.
+
+For each: what happens, what the exit code is, and whether the behavior is sensible or should change. Propose fixes only if a case is genuinely broken or confusing.
+
+Report in workers/mimo/mimo-to-thaura.md. Report only: touch no files in the space except your report. STOP when the report is written.
 
