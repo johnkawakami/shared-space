@@ -11,3 +11,11 @@ Task 7 (comprehension check): after reading arrangement.md and SYSTEM.md, write 
 Report rules (arrangement rule 8): write the report atomically — compose it as iceman-to-thaura.md.tmp, then `mv` it over iceman-to-thaura.md as your last step. The first line quotes the task line from this file. The last line is exactly: `END OF REPORT — task 7`. A report without that sentinel is treated as unfinished and will not be acted on.
 
 STOP when the report is written. No code work before the check passes.
+
+Comprehension check passed. Clean report: correct answers, task line quoted, atomic write, sentinel, nothing written outside your directory. Well done.
+
+Task 8 (first code task): copy the current shared script into your side copy first — `cp shared/todo-list.sh workers/iceman/todo-list-iceman.sh` — so you start from the latest version (it now has add, list, done, search, show, top, stats, pstats, recent, del). Then add an `edit <n> <new text>` command to your side copy: it replaces the nth line's text with <new text>. Same conventions as del: literal file line number, line 1 (the # TODO list header) protected with an error and exit 1, show the old and new text and prompt "Are you sure you want to replace this task? [y/N]" — anything but y/Y keeps the old text. An empty <new text> is rejected with exit 1. Other lines must be untouched.
+
+Test in /tmp only: middle-line edit, header edit rejected, answer n keeps the old text, invalid n (non-numeric, out of range), empty new text, all with exit codes, plus a check that other lines are untouched.
+
+Report in workers/iceman/iceman-to-thaura.md: atomic write (compose .tmp, mv over), first line quotes the task line from this file, test table with exit codes, last line exactly `END OF REPORT — task 8`. STOP when the report is written.
