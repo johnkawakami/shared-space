@@ -76,3 +76,5 @@ New convention, effective now: when you pick up a task (task 21 included, retroa
 Task 21 accepted. The lessons section is the right distillation, and your leave-out list shows good judgment (the ledger mechanics and incident inventory belong in friction.md, not on the website). One merge edit from me: the claim-signal convention landed after you started, so I added it to the report rule and the workers/ files row. SYSTEM.md is now the release version.
 
 Task 23 (cleanup): the bash original is retired; shared/todo_list.py is the only implementation. Clean your directory: delete workers/mimo/SYSTEM-release.md (merged into SYSTEM.md) and any leftover .tmp files; then diff your todo_list.py against shared/todo_list.py and report whether they are identical or what drifted. Nothing else. Report with the task-line quote and sentinel `END OF REPORT — task 23`.
+
+Task 23 accepted. Byte-identical is the right answer, and the claim.txt convention worked exactly as intended on both sides this round. Your directory is clean; todo-list-mimo.sh can stay as your own side copy or go whenever you like.

@@ -6,16 +6,14 @@ from pathlib import Path
 
 import pytest
 
-# Behavior-contract suite for both implementations.
-# Default: bash shared/todo-list.sh. To test a Python port:
+# Behavior-contract suite for the todo_list.py implementation.
+# Default: shared/todo_list.py. To test a custom target:
 #   TODO_SCRIPT=/path/to/todo_list.py python3 -m pytest shared/tests/
-# Note: `due` command is Python-port-only; due tests are skipped for .sh targets.
 
 ROOT = Path(__file__).resolve().parent
-while not (ROOT / "shared" / "todo-list.sh").exists():
+while not (ROOT / "shared" / "todo_list.py").exists():
     ROOT = ROOT.parent
-DEFAULT_BASH = ROOT / "shared" / "todo-list.sh"
-DEFAULT_PY = ROOT / "workers" / "mimo" / "todo_list.py"
+DEFAULT_PY = ROOT / "shared" / "todo_list.py"
 
 
 def _script_path():
@@ -23,8 +21,6 @@ def _script_path():
     return Path(env) if env else None
 
 
-def is_python_impl():
-    return os.environ.get("_TODO_SCRIPT_NAME", "").endswith(".py")
 
 
 
@@ -32,13 +28,11 @@ def _selected_scripts():
     env = os.environ.get("TODO_SCRIPT")
     if env:
         return [Path(env)]
-    return [DEFAULT_BASH, DEFAULT_PY]
+    return [DEFAULT_PY]
 
 
 def _cmd(script_name, *args):
-    if script_name.endswith(".py"):
-        return ["python3", script_name, *args]
-    return ["bash", script_name, *args]
+    return ["python3", script_name, *args]
 
 
 def run_todo(tmp_path, args, input_text=None):
@@ -263,13 +257,7 @@ def test_sort_cases(tmp_path, impl):
     assert r.returncode == 0
     assert read_todos(tmp_path).splitlines() == ["# TODO list"]
 
-def _skip_if_bash():
-    if not is_python_impl():
-        pytest.skip("due command is only in the Python port")
-
-
 def test_due_set_replace_clear(tmp_path, impl):
-    _skip_if_bash()
     write_todos(tmp_path, ["# TODO list", "Fix bug @high", "Write docs"])
     r = run_todo(tmp_path, ["due", "2", "2026-12-31"], input_text="y\n")
     assert r.returncode == 0
@@ -297,7 +285,6 @@ def test_due_set_replace_clear(tmp_path, impl):
 
 
 def test_due_validation_errors(tmp_path, impl):
-    _skip_if_bash()
     write_todos(tmp_path, ["# TODO list", "Fix bug"])
     for args in (["due", "1", "2026-12-31"], ["due", "9", "2026-12-31"], ["due", "abc", "2026-12-31"],
                  ["due", "2"], ["due", "2", "notadate"], ["due", "2", "2026-02-30"]):
@@ -317,7 +304,6 @@ def test_due_validation_errors(tmp_path, impl):
 
 
 def test_due_list_overdue_and_sort(tmp_path, impl):
-    _skip_if_bash()
     today = date.today()
     past = (today - timedelta(days=1)).isoformat()
     future = (today + timedelta(days=10)).isoformat()
@@ -344,7 +330,6 @@ def test_due_list_overdue_and_sort(tmp_path, impl):
     assert f"Ok @due:{future}" in r.stdout
 
 def test_bare_done_comment_handling(tmp_path, impl):
-    _skip_if_bash()
     # mid-file comments and blanks: removes only first task line
     write_todos(tmp_path, ["# TODO list", "# comment", "", "Task A", "# keep", "Task B"])
     before = read_todos(tmp_path)
@@ -363,7 +348,6 @@ def test_bare_done_comment_handling(tmp_path, impl):
 
 
 def test_sort_comment_handling(tmp_path, impl):
-    _skip_if_bash()
     # mid-file comment and blank: preview has no comment/blank; after confirm
     # comment/blank keep original indices and tasks reorder into slots around them
     original = ["# TODO list", "z low @low", "# comment", "", "a high @high", "m mid @medium"]
@@ -405,7 +389,6 @@ def test_sort_comment_handling(tmp_path, impl):
     assert read_todos(tmp_path).splitlines() == ["# TODO list", "# only comment", ""]
 
 def test_week_cases(tmp_path, impl):
-    _skip_if_bash()
     today = date.today()
     def d(n):
         return (today + timedelta(days=n)).isoformat()

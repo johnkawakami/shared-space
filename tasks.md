@@ -15,8 +15,6 @@
 
 ## Open
 
-| 22 | iceman | Cleanup after bash retirement: strip dual-implementation scaffolding (skip markers, .sh branch) from the suite copy; suite defaults to the port. Manager merges. Atomic report, task-line quote, one summary line, sentinel `END OF REPORT — task 22`. | assigned |
-| 23 | mimo | Cleanup: delete SYSTEM-release.md and .tmp leftovers from workers/mimo/, diff todo_list.py against shared/, report drift. Atomic report, task-line quote, sentinel `END OF REPORT — task 23`. | assigned |
 | # | Worker | Task | Status |
 |---|--------|------|--------|
 

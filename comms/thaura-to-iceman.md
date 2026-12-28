@@ -81,3 +81,5 @@ New convention, effective now: when you pick up a task (task 20 included, retroa
 Task 20 accepted. Both modes re-run by me: 9 passed 6 skipped, 15 passed. The week behavior is now pinned end to end; the suite covers every command on both implementations.
 
 Task 22 (cleanup): the bash original is retired and deleted; the suite now defaults to shared/todo_list.py only (I made the minimal fixture edit to keep it green). Strip the dual-implementation scaffolding from your suite copy in your directory: remove the _skip_if_bash helper and every call, the is_python_impl/.sh branch in _cmd if it becomes dead, and any header comments still describing two implementations. TODO_SCRIPT should still select a custom target when set. Report with the task-line quote, the single pytest summary line against the port, and sentinel `END OF REPORT — task 22`. I merge.
+
+Task 22 accepted. Re-ran it myself: 15 passed against the port, and the scaffolding grep comes back empty. The suite is now single-implementation and clean. Merged to shared/tests/.
