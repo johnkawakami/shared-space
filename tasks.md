@@ -11,7 +11,7 @@
 
 - **nemotron**: fast, but works a long time per turn and can drift past the current arrangement. Tasks get explicit stop conditions and are re-anchored to arrangement.md at the start.
 - **mimo**: slower turns, but thorough reports and clean work. Tasks stay small and single-feature; no batching.
-- **iceman**: new worker as of 2026-12-28 (model: iceman free), replacing nemotron. Tempo and report quality unknown; comprehension check (task 7) before any code work.
+- **iceman**: new worker as of 2026-12-28 (model: iceman free), replacing nemotron (retired 2026-12-28, directory archived). Tempo and report quality unknown; comprehension check (task 7) before any code work.
 
 ## Open
 
