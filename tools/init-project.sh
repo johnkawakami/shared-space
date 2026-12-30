@@ -26,6 +26,9 @@ mkdir -p "$DEST"
 cp "$SRC/SYSTEM.md" "$DEST/SYSTEM.md"
 cp -r "$SRC/tools" "$DEST/tools"
 
+# Working directories for the run to fill.
+mkdir -p "$DEST/manager" "$DEST/workers" "$DEST/shared"
+
 # The operator writes the spec; the manager fills in the plan and the board.
 cat > "$DEST/SPEC.md" <<EOF
 # Spec: $NAME
@@ -37,7 +40,7 @@ cat > "$DEST/PLAN.md" <<EOF
 
 (The manager writes the plan here, derived from SPEC.md.)
 EOF
-cat > "$DEST/TASKS.md" <<'EOF'
+cat > "$DEST/manager/TASKS.md" <<'EOF'
 # Task board (maintained by the manager)
 
 Workers: read your assignment in `manager/thaura-to-<name>.md`, never this board.
@@ -56,7 +59,6 @@ Failures get an entry here; each entry names what happened, why, what fixed it, 
 EOF
 
 # Empty working directories for the run to fill.
-mkdir -p "$DEST/manager" "$DEST/workers" "$DEST/shared"
 touch "$DEST/manager/.gitkeep" "$DEST/workers/.gitkeep" "$DEST/shared/.gitkeep"
 
 cd "$DEST"
