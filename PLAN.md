@@ -10,6 +10,8 @@ A todo-list CLI (bash original + Python port, pinned by a pytest suite) built co
 
 The big goal: a more organized and simpler system. Both tracks count — the tool's interface and the collaboration's files and rules. Every change should either remove something or make the remaining structure clearer; additions need a reason.
 
+The framework was smoke-tested on 2026-12-30 with a throwaway two-script project: the full loop (claim, sentinel, lane isolation, /tmp verification, merge) ran clean across two different models, and swapping the second worker mid-run took only a channel rename and a board edit. The loop is repeatable across models.
+
 Open threads:
 
 - The suite pins most but not all commands on both implementations (tasks 15, 18 were in flight at release).
