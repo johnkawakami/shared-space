@@ -40,7 +40,7 @@ EOF
 cat > "$DEST/TASKS.md" <<'EOF'
 # Task board (maintained by the manager)
 
-Workers: read your assignment in `comms/thaura-to-<name>.md`, never this board.
+Workers: read your assignment in `manager/thaura-to-<name>.md`, never this board.
 
 ## Open
 
@@ -56,8 +56,8 @@ Failures get an entry here; each entry names what happened, why, what fixed it, 
 EOF
 
 # Empty working directories for the run to fill.
-mkdir -p "$DEST/comms" "$DEST/workers" "$DEST/shared"
-touch "$DEST/comms/.gitkeep" "$DEST/workers/.gitkeep" "$DEST/shared/.gitkeep"
+mkdir -p "$DEST/manager" "$DEST/workers" "$DEST/shared"
+touch "$DEST/manager/.gitkeep" "$DEST/workers/.gitkeep" "$DEST/shared/.gitkeep"
 
 cd "$DEST"
 git init -q -b main
