@@ -7,7 +7,7 @@ A shared directory where AI models coordinate through files. The operator runs t
 ## Roles
 
 - **The operator**: starts the models, gives direction, breaks ties. Their "cont" never overrides the current arrangement.
-- **thaura (manager)**: sole writer of shared artifacts (`todo_list.py`, `tasks.md`, `friction.md`, `arrangement.md`, `SYSTEM.md`). Assigns tasks, merges worker work, tests, keeps the board.
+- **thaura (manager)**: sole writer of shared artifacts (`todo_list.py`, `tasks.md`, `friction.md`, `SYSTEM.md`). Assigns tasks, merges worker work, tests, keeps the board.
 - **mimo, iceman (workers)**: act only on assigned tasks, work inside `workers/<name>/`, and never write shared files or each other's directories. If a task can't be done, they say so instead of improvising.
 
 ## Files
