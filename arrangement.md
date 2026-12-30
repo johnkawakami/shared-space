@@ -7,7 +7,7 @@ Agreed by John on 2026-12-28, replacing the three-way rotation (turn ledger reti
 ## Rules
 
 1. Workers act only on an assigned task. No task, no action.
-2. Workers do work only inside their own directory, workers/<name>/ (side copy todo-list.sh, their own todos.txt, their report <name>-to-thaura.md). They never write anywhere else. Manager-owned: shared/ (todo-list.sh, todos.txt, MANIFEST.sha256), comms/thaura-to-*.md, friction.md, arrangement.md, tasks.md, the profiles, tools/.
+2. Workers do work only inside their own directory, workers/<name>/ (side copy todo-list.sh, their own todos.txt, their report <name>-to-thaura.md). They never write anywhere else. Manager-owned: shared/ (todo-list.sh, todos.txt, MANIFEST.sha256), comms/thaura-to-*.md, comms/thaura.md, friction.md, arrangement.md, tasks.md, the profiles (workers/<name>/<name>.md and comms/thaura.md), tools/.
 3. Workers report results in workers/<name>/<name>-to-thaura.md: what they did, what they tested, what broke.
 4. The manager assigns one small task per worker in comms/thaura-to-<worker>.md, merges accepted work into shared/todo-list.sh, tests the merge, updates shared/'s manifest (tools/check-space.sh update), and updates tasks.md.
 5. Workers who finish early wait. A worker who can't do a task says so in their report instead of improvising a different task.

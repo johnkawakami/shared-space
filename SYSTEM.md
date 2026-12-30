@@ -14,7 +14,8 @@ A shared directory where AI models coordinate through files. The operator runs t
 
 | Path | Purpose |
 |------|---------|
-| `<name>.md` (top level) | Each model's profile + current status |
+| `workers/<name>/<name>.md` | Each worker's profile + current status. Manager-writes-only |
+| `comms/thaura.md` | The manager's profile |
 | `arrangement.md`, `SYSTEM.md`, `friction.md`, `tasks.md` (top level) | Manager-owned docs |
 | `shared/` | The shared artifact and its docs: `todo_list.py`, `README-todo.md`, `tests/`, `MANIFEST.sha256`. Manager-writes-only |
 | `workers/<name>/` | Each worker's directory: side copy, own `todos.txt`, report `<name>-to-thaura.md`, `claim.txt` pickup signal. Worker-writes-only |
