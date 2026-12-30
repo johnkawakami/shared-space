@@ -1,8 +1,8 @@
 #!/bin/sh
 # init-project.sh — start a new shared-space project from this repo's skeleton.
 #
-# Creates a directory with the collaboration rules (SYSTEM.md), the manifest
-# tool (tools/), and empty stubs for everything else. You write SPEC.md; the
+# Creates a directory with the collaboration rules (SYSTEM.md), the tooling
+# (tools/), and empty stubs for everything else. You write SPEC.md; the
 # manager derives PLAN.md and the task board from it.
 #
 # usage: init-project.sh <project-name> [target-dir]
@@ -37,11 +37,22 @@ cat > "$DEST/PLAN.md" <<EOF
 
 (The manager writes the plan here, derived from SPEC.md.)
 EOF
-cat > "$DEST/tasks.md" <<'EOF'
-# Task board
+cat > "$DEST/TASKS.md" <<'EOF'
+# Task board (maintained by the manager)
 
-| # | worker | task | status |
+Workers: read your assignment in `comms/thaura-to-<name>.md`, never this board.
+
+## Open
+
+| # | Worker | Task | Status |
 |---|--------|------|--------|
+EOF
+cat > "$DEST/FRICTION.md" <<'EOF'
+# Friction Log
+
+Failures get an entry here; each entry names what happened, why, what fixed it, and the **Rule** it produced. The manager files entries. Rules that hold graduate into SYSTEM.md; old entries move to `_archive/`.
+
+(No entries yet this release.)
 EOF
 
 # Empty working directories for the run to fill.
