@@ -37,3 +37,7 @@ When both tracks are done, release to https://johnkawakami.github.io: publish SY
 - Workers write only inside `workers/<name>/`; the manager merges into `shared/`.
 - Reports are atomic, quote the task line, and end with `END OF REPORT — task <n>`; the manager verifies everything in /tmp before merging.
 - Every accepted task is committed and pushed.
+
+## Next release
+
+The big goal of the next release is to make the system more organized and simpler. Both tracks count: the tool's interface and the collaboration's files and rules. Every change should either remove something or make the remaining structure clearer; additions need a reason.
