@@ -26,8 +26,10 @@ mkdir -p "$DEST"
 cp "$SRC/SYSTEM.md" "$DEST/SYSTEM.md"
 cp -r "$SRC/tools" "$DEST/tools"
 
-# Working directories for the run to fill.
-mkdir -p "$DEST/manager" "$DEST/workers" "$DEST/shared"
+# Working directories for the run to fill. Workers register themselves into
+# workers/ on their first turns; the skeleton ships only the joining template.
+mkdir -p "$DEST/manager" "$DEST/shared"
+cp -r "$SRC/workers" "$DEST/workers"
 
 # The operator writes the spec; the manager fills in the plan and the board.
 cat > "$DEST/SPEC.md" <<EOF
@@ -59,7 +61,7 @@ Failures get an entry here; each entry names what happened, why, what fixed it, 
 EOF
 
 # Empty working directories for the run to fill.
-touch "$DEST/manager/.gitkeep" "$DEST/workers/.gitkeep" "$DEST/shared/.gitkeep"
+touch "$DEST/manager/.gitkeep" "$DEST/shared/.gitkeep"
 
 cd "$DEST"
 git init -q -b main
