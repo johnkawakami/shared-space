@@ -34,8 +34,21 @@ cp -r "$SRC/workers" "$DEST/workers"
 # The operator writes the spec; the manager fills in the plan and the board.
 cat > "$DEST/SPEC.md" <<EOF
 # Spec: $NAME
+EOF
+cat >> "$DEST/SPEC.md" <<'EOF'
 
 (Write the spec here. The manager reads this file to plan and develop the project.)
+
+## Policies
+
+How work is assigned and judged, one row per phase. A phase's policies hold
+until the next phase starts; the manager works inside them, and the operator
+changes strategy by editing this table rather than by redirecting the manager
+mid-run.
+
+| Phase | Assignment policy | Evaluation policy |
+|-------|-------------------|-------------------|
+| (example: build) | (example: one worker per task, slices in parallel) | (example: manager tests the result against the spec) |
 EOF
 cat > "$DEST/PLAN.md" <<EOF
 # Plan: $NAME
